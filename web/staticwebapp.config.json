@@ -1,0 +1,19 @@
+{
+  "routes": [
+    { "route": "/login.html", "allowedRoles": ["anonymous"] },
+    { "route": "/not-invited.html", "allowedRoles": ["anonymous"] },
+    { "route": "/*", "allowedRoles": ["family"] }
+  ],
+  "responseOverrides": {
+    "401": { "redirect": "/login.html", "statusCode": 302 },
+    "403": { "rewrite": "/not-invited.html" }
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin"
+  },
+  "platform": {
+    "apiRuntime": "node:22"
+  }
+}

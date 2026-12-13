@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone bill split</title>
+<script src="azure-store.js"></script>
+<meta name="claude:search" content="A tool for splitting a shared family T-Mobile bill. Drop in the monthly bill PDF and it assigns every charge, credit and tax to a person, explains how each share was worked out, and shows what changed from the previous month. Styled like a transit map, with each person as a coloured line. Also called a bill splitter, family plan cost calculator or shared phone bill breakdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#596070,#9aa3b2);--rule:light-dark(#e3e6eb,#29303b);--soft:light-dark(#f3f4f6,#161b23);--blue:#0a5cff;--red:#e6261f;--green:#00a05a;--amber:#ffb400;--up:light-dark(#c81e17,#ff7a73);--down:light-dark(#00804a,#3ddc97);--link:light-dark(#0a5cff,#6f9bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em}h2{font-size:clamp(24px,4.4vw,34px)}h3{font-size:19px}
+button,select,input{font:inherit;color:inherit}a{color:var(--link)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}section.band{padding:36px 0;border-top:6px solid var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);font-weight:600;cursor:pointer;white-space:nowrap}
+a.btn{text-decoration:none;color:inherit}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums}
+.lead{font-size:17px;max-width:68ch;margin:8px 0 0}.up{color:var(--up)}.down{color:var(--down)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:60px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-inline-end:auto}
+.brand svg{flex:none}
+.top .wrap{flex-wrap:nowrap}.brand{white-space:nowrap;overflow:hidden}
+@media(max-width:420px){.brand{font-size:16px}#addBtn{padding:0 12px}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 22h8l8-14h8" fill="none" stroke="#e6261f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8h8l8 14h8" fill="none" stroke="#0a5cff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="15" r="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/></svg>Phone bill split</div>
+  <label class="btn primary" for="file" id="addBtn"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add bill</label>
+  <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+  <claude-share></claude-share><claude-comment></claude-comment>
+</div></header>
+
+<style>
+#status:empty{display:none}#status{padding-top:14px}
+.note{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 16px;border-radius:14px;background:var(--soft);border-left:6px solid var(--blue)}
+.note.err{border-color:var(--red)}.note.ok{border-color:var(--green)}.note.warn{border-color:var(--amber)}
+.note button{border:0;background:none;cursor:pointer;min-width:44px;min-height:32px;font-weight:600;color:var(--mute)}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--rule);border-top-color:var(--blue);animation:sp 0.8s linear infinite;flex:none;margin-top:3px}@keyframes sp{to{transform:rotate(1turn)}}
+</style>
+<div class="wrap" id="status" aria-live="polite"></div>
+
+<style>
+#empty{padding:48px 0 40px}
+.drop{display:grid;place-items:center;text-align:center;gap:14px;padding:48px 20px;border:3px dashed var(--rule);border-radius:24px;margin-top:24px}
+.drop .big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05}
+.drag .drop,.drag #dropOverlay{border-color:var(--blue)}
+#dropOverlay{position:fixed;inset:10px;z-index:20;border:4px dashed var(--blue);border-radius:24px;background:color-mix(in srgb,var(--bg) 88%,transparent);display:none;place-items:center;font-size:28px;font-weight:800;pointer-events:none}
+.drag #dropOverlay{display:grid}
+</style>
+<section id="empty" class="wrap" hidden>
+  <h1 style="font-size:clamp(34px,6vw,52px)">Split the family phone bill to the cent.</h1>
+  <p class="lead">Drop in the T-Mobile bill PDF. Every charge, promo credit, billing credit and tax is given to a person, with the math shown, and each month is compared with the last.</p>
+  <label class="drop" for="file"><span class="big">Drop the bill PDF here</span><span class="mute">or tap to choose it from your files. You can add several months at once.</span><span class="btn primary">Choose PDF</span></label>
+</section>
+<div id="dropOverlay">Drop to add the bill</div>
+
+<main id="bill" hidden>
+<style>
+.hero{padding-top:28px;padding-bottom:8px}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:600;color:var(--mute);margin:0 0 14px}
+.kicker select{min-height:44px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;font-weight:800;max-width:100%}
+.hero h1{font-size:clamp(36px,7vw,56px)}
+.hero .sub{font-size:18px;margin:12px 0 0;max-width:70ch}
+.metro{display:flex;height:26px;margin:28px 0 0;gap:3px}
+.seg{min-width:8px}.seg:first-child{border-radius:13px 0 0 13px}.seg:last-child{border-radius:0 13px 13px 0}
+.owes{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:4px 18px}
+.owes a{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+.owes .stn{flex:none;width:18px;height:18px;border-radius:50%;background:var(--bg);border:5px solid var(--c)}
+.owes b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.owes .num{font-weight:800}
+.owes small{font-size:12px;font-weight:700;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600}
+.chip.good{background:color-mix(in srgb,var(--green) 16%,var(--bg))}.chip.bad{background:color-mix(in srgb,var(--red) 18%,var(--bg))}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 6px}.nopdf{font-size:14px}
+.trash{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:2px solid var(--rule);background:var(--bg);color:var(--mute);cursor:pointer;font-weight:700;font-size:14px}
+.trash:hover,.trash.armed{border-color:var(--red);color:var(--red)}.trash.armed{background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+</style>
+<div class="wrap hero" id="hero"></div>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;padding:18px 0 40px}
+.card{position:relative;border:2px solid var(--rule);border-radius:20px;padding:18px 18px 14px 26px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.card::before{content:"";position:absolute;left:-2px;top:-2px;bottom:-2px;width:12px;border-radius:20px 0 0 20px;background:var(--c)}
+.card .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.card .tags{font-size:13px;color:var(--mute);font-weight:600}
+.card .amt{font-size:40px;font-weight:800;line-height:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card .amt small{font-size:15px;font-weight:700}.card .via{font-size:14px;margin-top:-4px}
+.grp{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.grp li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.card details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;color:var(--link)}
+.math{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.math .r1{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.math .r2{font-size:14px;color:var(--mute)}
+.chg{font-size:14px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.chg ul{margin:4px 0 0;padding-left:18px}
+.card .foot{display:flex;justify-content:flex-end;margin-top:auto}
+</style>
+<div class="wrap"><div class="cards" id="cards"></div></div>
+
+<section class="band" id="notesBand"><div class="wrap">
+<style>
+.notes{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.notes li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--soft);border-left:6px solid var(--blue)}
+.notes li.old{border-left-color:var(--rule)}
+.notes .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.notes small{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-bottom:2px}
+.nform{display:grid;gap:10px;margin-top:14px}
+.nform textarea,.pfx input,.pfx select,.setup select{font:inherit;font-size:16px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 12px;width:100%;min-height:44px}
+details.olds{margin-top:16px}details.olds summary,.lcard summary{cursor:pointer;font-weight:700;color:var(--link);min-height:36px;display:flex;align-items:center}
+</style>
+<h2>Notes on this bill</h2>
+<p class="lead">Log anything odd, a credit T-Mobile promised, or context for a later bill. Everyone with access sees these.</p>
+<ul class="notes" id="notesList"></ul>
+<form class="nform" id="noteForm"><textarea id="noteText" rows="3" placeholder="For example: T-Mobile promised a $20 credit on next month’s bill for the outage"></textarea><div><button class="btn primary" type="submit">Add note</button></div></form>
+<details class="olds" id="oldNotes"><summary>Notes on earlier bills</summary><ul class="notes" id="oldNotesList"></ul></details>
+</div></section>
+
+<section class="band" id="payBand"><div class="wrap">
+<style>
+.flows{display:grid;gap:0;margin-top:16px;border-top:2px solid var(--ink)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.flow .who{font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flow .arrow{color:var(--mute);font-weight:400}
+.flow .amt{font-size:22px;font-weight:800}
+.flow .d{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--amber) 30%,var(--bg));font-size:12px;font-weight:700;color:var(--ink)}
+.ledgers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:14px}
+.lcard{border:2px solid var(--rule);border-radius:18px;padding:14px 16px;display:grid;gap:6px;border-top:8px solid var(--c)}
+.lcard .lh{font-weight:700}.lcard .lb{font-size:32px;font-weight:800;line-height:1.1}
+.lcard .lb small{font-size:14px;font-weight:700}
+.lcard .ls{font-size:14px;color:var(--mute)}
+.ltbl{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+.ltbl td{padding:6px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ltbl td.r{text-align:right;white-space:nowrap}
+.ltbl .sub{display:block;font-size:12px;color:var(--mute)}
+.pfx{margin-top:20px;border:2px solid var(--rule);border-radius:18px;padding:4px 16px 16px}
+.pfx summary{cursor:pointer;font-weight:800;font-size:18px;min-height:48px;display:flex;align-items:center}
+.pfx form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}
+.pfx label,.setup label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.pfx .wide{grid-column:1/-1}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:20px;padding:16px;border-radius:18px;background:var(--soft)}
+.setup h3{grid-column:1/-1;font-size:17px}
+</style>
+<h2>Who pays whom</h2>
+<p class="lead" id="payLead"></p>
+<div class="flows" id="flows"></div>
+<h3 style="margin-top:30px">Balances</h3>
+<p class="mute" id="balLead" style="margin:6px 0 0;max-width:70ch"></p>
+<div class="ledgers" id="ledgers"></div>
+<details class="pfx" id="payForm"><summary>Record a payment or adjustment</summary>
+  <form id="payF" autocomplete="off">
+    <label>Date<input type="date" id="pDate"></label>
+    <label>From<select id="pFrom"></select></label>
+    <label>To<select id="pTo"></select></label>
+    <label>Type<select id="pKind"><option value="payment">Payment</option><option value="adjust">Balance adjustment</option></select></label>
+    <label>Amount<input id="pAmt" inputmode="decimal" placeholder="0.00"></label>
+    <label class="wide">Note<input id="pNote" placeholder="For example: Zelle, autopay, opening balance"></label>
+    <div class="wide mute" style="font-size:14px">A payment lowers what’s owed. An adjustment adds to it; use a minus sign to lower it instead (for example, an opening credit).</div>
+    <div><button class="btn primary" type="submit">Save</button></div>
+  </form>
+</details>
+<div class="setup" id="paySetup"></div>
+</div></section>
+
+<section class="band" id="creditsBand"><div class="wrap">
+<style>
+.cr-sum{display:flex;flex-wrap:wrap;gap:10px 32px;margin:16px 0 4px}
+.cr-sum div{display:grid;font-size:14px;color:var(--mute);font-weight:600}.cr-sum b{font-size:30px;font-weight:800;color:var(--ink);line-height:1.1}
+.crl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.crl>li{border:2px solid var(--rule);border-left:10px solid var(--green);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+.crl>li.acct{border-left-color:var(--amber)}
+.crl .h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;align-items:baseline}
+.crl .h b{font-size:18px}.crl .amt{font-size:24px;font-weight:800}
+.crl .m{font-size:14px;color:var(--mute)}
+.crl select,.crl textarea{font:inherit;font-size:16px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px;width:100%;min-height:44px}
+.crl .g{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px}
+@media(max-width:600px){.crl .g{grid-template-columns:1fr}}
+.crl label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.crl .ok{font-size:13px;color:var(--down);font-weight:700;min-height:18px}
+</style>
+<h2>Credits &amp; adjustments</h2>
+<p class="lead">Credits T-Mobile applied between bills, read from each bill’s Balance forward section. A credit on a line goes to that line; account credits are shared like the plan unless you give them to someone. Credits applied before the autopay already lowered that payment, so they’re passed on in the split of the bill that lists them.</p>
+<div class="cr-sum" id="crSum"></div>
+<div class="acts" id="crActs"></div>
+<ul class="crl" id="crList"></ul>
+</div></section>
+
+<section class="band" id="headsBand"><div class="wrap">
+<style>
+.heads{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.heads li{padding:12px 14px;border-radius:14px;background:var(--soft);border-left:6px solid var(--amber)}
+.heads b{display:block;font-size:14px}
+</style>
+<h2>Coming up on later bills</h2>
+<ul class="heads" id="heads"></ul>
+</div></section>
+
+<section class="band" id="review"><div class="wrap">
+<style>
+.tbl{width:100%;border-collapse:collapse;margin-top:16px}
+.tbl th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl .d{font-size:13px;color:var(--mute)}
+.tbl select{width:100%;min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:0 8px;font-size:16px}
+.tbl tr.ov select{border-color:var(--blue)}
+.who{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:14px}
+.who label,.chk{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.who input,.chk input{width:18px;height:18px}
+.ovl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:6px;font-size:13px}
+.linkbtn{border:0;background:none;color:var(--link);font-weight:600;cursor:pointer;padding:6px 0;min-height:32px;font-size:13px}
+.sum td{font-weight:800;border-bottom:0}
+@media(max-width:600px){.tbl thead{display:none}.tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--rule)}.tbl td{border:0;padding:0}.tbl td:nth-child(1){grid-column:1/-1;font-size:13px;color:var(--mute)}.tbl td:nth-child(1) .d{display:inline}.tbl td:nth-child(4){grid-column:1/-1;margin-top:6px}.tbl tr.sum td:nth-child(1){display:none}}
+</style>
+<h2>Every charge on the bill</h2>
+<p class="lead">Each line of the bill and who pays it. Change “Who pays” to reassign a credit or a charge for this month; tick “every month” on shared account charges to keep the choice.</p>
+<div id="reviewBody"></div>
+</div></section>
+
+<section class="band" id="lines"><div class="wrap">
+<style>
+.lgrid{display:grid;gap:0;margin-top:16px;border-top:2px solid var(--ink)}
+.lrow{display:grid;grid-template-columns:20px 150px minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.lrow .dot{width:18px;height:18px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--c)}
+.lrow .ph{font-weight:700}.lrow .st{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.lrow .ps{font-size:14px;font-weight:600;max-width:260px}.lrow .ps.y{color:var(--down)}.lrow .ps.n{color:var(--mute)}
+.lrow input[type=text]{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+@media(max-width:600px){.lrow{grid-template-columns:20px minmax(0,1fr)}.lrow input[type=text],.lrow .ps{grid-column:2;max-width:none}}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:28px}
+.rules fieldset{border:2px solid var(--rule);border-radius:16px;padding:14px 16px;margin:0}
+.rules legend{font-weight:800;padding:0 6px}
+.rules label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.rules input[type=radio]{width:20px;height:20px;margin-top:2px;flex:none}
+</style>
+<h2>People &amp; lines</h2>
+<p class="lead">Name the person on each line. Someone with two lines gets both. Lines left blank show as “Unassigned” so nothing is lost. Whether a line shares the plan is read from each month’s bill: only lines marked “Included” under Plans, and not removed, take a share.</p>
+<datalist id="nameList"></datalist>
+<div id="linesBody"></div>
+<div class="rules" id="rulesBody"></div>
+</div></section>
+
+<section class="band" id="history"><div class="wrap">
+<style>
+.htbl{border-collapse:collapse;min-width:100%;margin-top:16px}
+.htbl th,.htbl td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.htbl th:first-child,.htbl td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+.htbl thead th{border-bottom:2px solid var(--ink);font-size:14px}
+.htbl tr.tot td{font-weight:800}
+.htbl small{display:block;font-size:12px;font-weight:700}
+.htbl .sw{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
+.saved{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.saved li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border:2px solid var(--rule);border-radius:999px;font-size:14px}.saved .trash{min-height:36px;min-width:36px;padding:0 8px}
+</style>
+<h2>Month to month</h2>
+<p class="lead" id="histLead"></p>
+<div class="scroll" id="histBody"></div>
+<ul class="saved" id="savedList"></ul>
+<p class="mute" style="font-size:14px;margin-top:12px">Adding a bill for a month that’s already saved replaces it, PDF included.</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<style>
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.steps li{padding:14px 16px 14px 22px;border-left:8px solid var(--c);background:var(--soft);border-radius:0 14px 14px 0}
+.steps b{display:block;font-size:17px;margin-bottom:2px}
+.store{margin-top:22px;font-size:14px}
+</style>
+<h2>How the split works</h2>
+<ol class="steps">
+  <li style="--c:var(--red)"><b>The plan is shared per line, month by month</b>The account’s plan charge (after the AutoPay and any Kickback discount, with its taxes already in the price) is divided among the lines marked “Included” on that month’s bill. Removed lines, and lines T-Mobile bills their own plan charge, don’t take a share. Two lines means two shares; switch to “per person” in People &amp; lines if you prefer.</li>
+  <li style="--c:var(--blue)"><b>Your line, your costs</b>Device installments (after promo credits), add-ons like international calling, one-time charges such as device connection fees, and the taxes on each go to whoever has that line.</li>
+  <li style="--c:var(--amber)"><b>Shared extras follow the plan</b>Account-level subscriptions such as Netflix are split like the plan unless you choose who shares them. A choice marked “every month” carries forward to new bills.</li>
+  <li style="--c:var(--green)"><b>Credits go where they belong</b>Credits T-Mobile applies between bills are read from the Balance forward section and listed under Credits &amp; adjustments. A credit on a line goes to that line. Kickback credits ($10 for a line using 2 GB or less, which T-Mobile folds into the plan charge) go to the lines in your Kickback order first, then to other lines that used 2 GB or less. An account-level credit, like a customer-service billing credit, is shared like the plan unless you give it to the line or person it was for.</li>
+  <li style="--c:var(--ink)"><b>Taxes follow their charge</b>Taxes and fees are matched to the charge they’re on, so the person with the international add-on pays its fees, and Netflix’s tax is shared like Netflix.</li>
+  <li style="--c:#00a3c7"><b>Super balances and true-ups</b>Households can pay through another one (Andrew/Diane pay David/Kasia, who sends Mom both shares as one super balance). Record payments with dates, and each payer’s balance shows exactly where autopay amounts have drifted from the real shares.</li>
+  <li style="--c:#8a3ffc"><b>Exact to the cent</b>Shares are worked out exactly, then rounded so each person is within a cent of their exact share and the total equals T-Mobile’s. Each month is compared, item by item, with the previous saved bill.</li>
+</ol>
+<p class="store mute" id="storeNote"></p>
+</div></section>
+</main>
+<section class="band" id="backupBand"><div class="wrap">
+<style>
+.backup{padding:16px 18px;border:2px solid var(--rule);border-radius:16px}
+.backup h3{margin:0 0 4px;font-size:18px}
+.backup p{margin:6px 0;font-size:14px}
+.backup .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.backup label.btn{cursor:pointer}
+</style>
+<div class="backup" id="backupBox">
+<h3>Backup</h3>
+<p class="mute">Download everything as one file: bills and their PDFs, names, rules, payments, notes and credit comments. You can restore it here or into a new copy of this page. The file includes the bill PDFs, which show the account number, so keep it private.</p>
+<div class="acts"><button class="btn" id="bkDown">Download backup</button><label class="btn" id="bkPick">Restore from a backup<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
+<div id="bkMsg" aria-live="polite"></div>
+</div>
+</div></section>
+
+<style>
+#copyPanel{position:fixed;inset:auto 12px 12px 12px;z-index:30;max-width:640px;margin:0 auto;background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:14px;box-shadow:0 10px 40px rgb(0 0 0/.25)}
+#copyPanel textarea{width:100%;height:220px;border-radius:10px;border:2px solid var(--rule);background:var(--soft);padding:10px;font:14px/1.5 Figtree,system-ui,sans-serif}
+#copyPanel .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+</style>
+<div id="copyPanel" hidden role="dialog" aria-label="Copy text"><div class="row"><b>Copy this text</b><button class="btn small" id="copyClose">Close</button></div><textarea id="copyText" readonly></textarea></div>
+
+<script type="module">
+// Bill-split engine: reads a T-Mobile bill (text items with positions, as pdf.js gives them)
+// and splits every cent among people. No DOM here, so the same code runs in tests.
+
+const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/;
+const MONEY = /^\(?-?\$[\d,]+\.\d{2}\)?(CR)?$/;
+const MON = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+const MONTHS = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const digits = s => String(s).replace(/\D/g, '');
+const fmtPhone = d => d && d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(d);
+const shortPhone = d => d && d.length === 10 ? `${d.slice(3, 6)}-${d.slice(6)}` : String(d);
+
+function cents(s) {
+  if (s == null) return null;
+  const t = String(s).trim();
+  if (!MONEY.test(t)) return null;
+  const neg = t.startsWith('-') || t.startsWith('(') || t.endsWith('CR');
+  const n = Math.round(parseFloat(t.replace(/[^\d.]/g, '')) * 100);
+  return neg ? -n : n;
+}
+
+function usd(c, opts = {}) {
+  const sign = c < 0 ? '−' : (opts.plus && c > 0 ? '+' : '');
+  const v = Math.abs(c) / 100;
+  return sign + '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+const norm = s => String(s).toUpperCase().replace(/[^A-Z]/g, '');
+const normDesc = s => String(s).toLowerCase().replace(/\(id\d+\)/g, '').replace(/\s+/g, ' ').trim();
+const isCaps = s => /[A-Z]/.test(s) && !/[a-z]/.test(s);
+const parseDate = s => {
+  const m = /([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/.exec(s || '');
+  return m ? { y: +m[3], m: MON[m[1]], d: +m[2], text: m[0] } : null;
+};
+
+// Group positioned text items into rows (top to bottom, left to right).
+function rows(items, tol = 3) {
+  const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+  const out = [];
+  for (const it of sorted) {
+    const r = out[out.length - 1];
+    if (r && it.y - r.y <= tol) r.cells.push(it);
+    else out.push({ y: it.y, cells: [it] });
+  }
+  for (const r of out) r.cells.sort((a, b) => a.x - b.x);
+  return out;
+}
+
+// pages: [{ width, height, items: [{ str, x, y, w }] }]  (y measured from the top)
+function parseBill(pages) {
+  const warnings = [];
+  const p1 = pages[0].items.map(i => i.str).join(' ').replace(/\s+/g, ' ');
+  const all = pages.map(p => p.items.map(i => i.str).join(' ')).join(' ').replace(/\s+/g, ' ');
+  if (!/T-Mobile|T‑Mobile/i.test(all) || !/THIS BILL SUMMARY/.test(all)) {
+    throw new Error("This doesn't look like a T-Mobile bill (no “This bill summary” table found).");
+  }
+  const per = /([A-Z][a-z]{2} \d{1,2}, \d{4}) - ([A-Z][a-z]{2} \d{1,2}, \d{4})/.exec(all);
+  const start = parseDate(per && per[1]), end = parseDate(per && per[2]);
+  if (!end) throw new Error('Could not find the bill period on the first page.');
+  const key = `${end.y}-${String(end.m).padStart(2, '0')}`;
+  const due = parseDate((/due by ([A-Z][a-z]{2} \d{1,2}, \d{4})/.exec(p1) || [])[1]);
+  const td = /TOTAL DUE\s*\$\s*([\d,]+)\s*(\.\d{2})/.exec(p1);
+  const totalDue = td ? cents('$' + td[1] + td[2]) : null;
+  const lp = /last bill of (\$[\d,]+\.\d{2})\s*on ([A-Z][a-z]{2} \d{1,2}, \d{4})/.exec(p1);
+  const acct = (/Account\s+(\d{6,})/.exec(all) || [])[1] || '';
+
+  // ---- 1. "This bill summary" table: per-line totals by category ----
+  const sp = pages.findIndex(p => p.items.some(i => i.str.trim() === 'THIS BILL SUMMARY'));
+  const page = pages[sp];
+  const topY = page.items.find(i => i.str.trim() === 'THIS BILL SUMMARY').y;
+  const dc = page.items.find(i => i.str.trim() === 'DETAILED CHARGES');
+  const botY = dc ? dc.y : Infinity;
+  const srows = rows(page.items.filter(i => i.y > topY && i.y < botY && i.str.trim()));
+  const hdr = srows.find(r => r.cells.some(c => c.str.trim() === 'Line Type'));
+  if (!hdr) throw new Error('Could not read the bill summary table header.');
+  const typeCell = hdr.cells.find(c => c.str.trim() === 'Line Type');
+  const cols = hdr.cells.filter(c => c.x > typeCell.x + 5).map(c => ({ name: c.str.trim(), right: c.x + c.w }));
+  const catCols = cols.filter(c => norm(c.name) !== 'TOTAL');
+  const lines = [];
+  let account = null, totals = null;
+  for (const r of srows) {
+    if (r === hdr || r.y < hdr.y) continue;
+    const label = r.cells[0].str.trim();
+    const isPhone = PHONE.test(label);
+    if (!isPhone && label !== 'Account' && label !== 'Totals') continue;
+    const vals = {};
+    let type = '', removed = false;
+    for (const c of r.cells.slice(1)) {
+      const s = c.str.trim();
+      if (/Removed/i.test(s)) { removed = true; continue; }
+      const right = c.x + c.w;
+      const col = cols.reduce((b, k) => Math.abs(k.right - right) < Math.abs(b.right - right) ? k : b, cols[0]);
+      if (Math.abs(col.right - right) > 12) { if (/^[A-Za-z ]+$/.test(s)) type = s; continue; }
+      if (s === 'Included') vals[col.name] = { c: 0, inc: true };
+      else if (s === '-' || s === '–') vals[col.name] = { c: 0 };
+      else { const v = cents(s); if (v != null) vals[col.name] = { c: v }; }
+    }
+    const rowTotal = (vals.Total || vals[cols[cols.length - 1].name] || { c: 0 }).c;
+    const row = { vals, total: rowTotal };
+    if (label === 'Totals') totals = row;
+    else if (label === 'Account') account = row;
+    else lines.push({ id: digits(label), type: type || 'Voice', removed, hasPlan: planIncluded(vals), ...row });
+  }
+  if (!totals) throw new Error('Could not find the Totals row in the bill summary.');
+  account = account || { vals: {}, total: 0 };
+
+  // ---- 2. Detailed charges: one entry per charge or credit, with its notes ----
+  const items = [];
+  let started = false, stop = false, sec = null, sub = null, owner = null, cur = null, skip = false;
+  for (let pi = sp; pi < pages.length && !stop; pi++) {
+    const pg = pages[pi];
+    const scale = pg.width / 612;
+    const brk = pg.items.find(i => /^TAXES & FEES BREAKDOWN/.test(i.str.trim()));
+    const startY = !started ? (dc && pi === sp ? dc.y : -1) : -1;
+    if (!started && pi === sp && !dc) break;
+    started = true;
+    const main = pg.items.filter(i => i.str.trim() && i.x < 415 * scale && i.y > 50 * scale && i.y > startY && (!brk || i.y < brk.y));
+    for (const r of rows(main)) {
+      const cells = r.cells.map(c => ({ ...c, s: c.str.trim() }));
+      if (cells.some(c => /DETAILED CHARGES|CONTINUED/.test(c.s))) continue;
+      const left = cells.filter(c => c.x < 70 * scale);
+      const mid = cells.filter(c => c.x >= 70 * scale && cents(c.s) == null && c.s !== 'Included');
+      const amts = cells.filter(c => cents(c.s) != null || c.s === 'Included');
+      const secAmt = amts.find(c => c.x + c.w > 355 * scale);
+      const itemAmt = amts.find(c => c.x + c.w <= 355 * scale);
+      const L = left.map(c => c.s).join(' ');
+      if (L && isCaps(L) && !PHONE.test(L) && secAmt) { sec = L; sub = null; owner = null; cur = null; skip = false; continue; }
+      if (L && isCaps(L) && !PHONE.test(L)) { sub = L; owner = null; cur = null; skip = /TAXES & FEES/.test(L); continue; }
+      if (skip || !sec) continue;
+      if (L && (PHONE.test(L) || L === 'Account')) { owner = L === 'Account' ? 'Account' : digits(L); cur = null; }
+      else if (L) continue; // stray notes like "Balances shown are as of…"
+      const text = mid.map(c => c.s).join(' ');
+      if (itemAmt && owner) {
+        cur = {
+          sec, sub, owner, desc: text || sub || sec, notes: [],
+          c: itemAmt.s === 'Included' ? 0 : cents(itemAmt.s), inc: itemAmt.s === 'Included',
+        };
+        items.push(cur);
+      } else if (text && cur) {
+        // continuation: join wrapped lines (a line that starts with "(" or lowercase continues the previous one)
+        const last = cur.notes.length - 1;
+        if (last >= 0 && /^[(a-z]/.test(text)) cur.notes[last] += ' ' + text; else cur.notes.push(text);
+      }
+    }
+    if (brk) stop = true;
+  }
+  for (const it of items) enrich(it);
+  for (let i = items.length - 1; i >= 0; i--) if (items[i].inc && !items[i].c && items[i].owner !== 'Account') items.splice(i, 1);
+  const vl = /(\d+) VOICE LINES? =/.exec(p1);
+
+  // ---- 3. Taxes & fees breakdown: names of the line-level taxes (for explanations) ----
+  const taxNames = {};
+  const bp = pages.findIndex(p => p.items.some(i => /^TAXES & FEES BREAKDOWN/.test(i.str.trim())));
+  if (bp >= 0) {
+    let group = null, cat = null, last = null;
+    for (let pi = bp; pi < pages.length; pi++) {
+      const pg = pages[pi], scale = pg.width / 612;
+      const brk = pg.items.find(i => /^TAXES & FEES BREAKDOWN/.test(i.str.trim()));
+      const end = pg.items.find(i => /^WHAT YOU NEED TO KNOW/.test(i.str.trim()));
+      if (pi > bp && !pg.items.some(i => /TAXES & FEES/.test(i.str))) break;
+      const its = pg.items.filter(i => i.str.trim() && i.y > (brk ? brk.y + 1 : 50 * scale) && (!end || i.y < end.y));
+      const bounds = [0, 207 * scale, 405 * scale, Infinity];
+      for (let k = 0; k < 3; k++) {
+        const colItems = its.filter(i => i.x >= bounds[k] && i.x < bounds[k + 1]);
+        if (!colItems.length) continue;
+        const x0 = Math.min(...colItems.map(i => i.x));
+        for (const r of rows(colItems, 2.5)) {
+          const cs = r.cells.map(c => ({ ...c, s: c.str.trim() }));
+          const T = cs.filter(c => cents(c.s) == null).map(c => c.s).join(' ');
+          const amt = cs.find(c => cents(c.s) != null);
+          if (/^INCLUDED TAXES/.test(T)) { group = 'included'; cat = null; continue; }
+          if (/^(\.\.\.)?CONTINUED - /.test(T)) { group = /INCLUDED/.test(T) ? 'included' : 'additional'; continue; }
+          if (/^ADDITIONAL /.test(T)) { group = 'additional'; cat = null; continue; }
+          if (group !== 'additional') continue;
+          if (isCaps(T) && amt) { cat = norm(T); last = null; continue; }
+          if (/\d{5}(-\d{4})?$/.test(T) && !amt) continue; // service address
+          const first = cs[0];
+          const ownerLabel = first.x - x0 < 10 && (PHONE.test(first.s) || first.s === 'Account') ? first.s : null;
+          if (ownerLabel && amt && cat) {
+            const name = cs.filter(c => c !== first && c !== amt).map(c => c.s).join(' ');
+            const own = ownerLabel === 'Account' ? 'Account' : digits(ownerLabel);
+            last = { name, c: cents(amt.s) };
+            (taxNames[`${own}|${cat}`] ||= []).push(last);
+          } else if (!amt && last && T && !ownerLabel) last.name += ' ' + T;
+        }
+      }
+    }
+  }
+
+  // ---- 4. Reconcile details against the summary; the difference is taxes & fees ----
+  const owners = [{ id: 'Account', row: account }, ...lines.map(l => ({ id: l.id, row: l }))];
+  const out = [];
+  for (const it of items) out.push(it);
+  for (const o of owners) {
+    for (const col of catCols) {
+      const cat = norm(col.name);
+      const want = (o.row.vals[col.name] || { c: 0 }).c;
+      const mine = items.filter(i => i.owner === o.id && norm(i.sec) === cat);
+      const have = mine.reduce((s, i) => s + i.c, 0);
+      const diff = want - have;
+      if (!diff) continue;
+      if (mine.length) {
+        const names = taxNames[`${o.id}|${cat}`] || [];
+        const sum = names.reduce((s, n) => s + n.c, 0);
+        out.push({
+          sec: secName(col.name, items), sub: 'TAXES & FEES', owner: o.id, desc: `Taxes & fees on ${col.name.toLowerCase()}`, kind: 'tax', synthetic: true, c: diff,
+          notes: sum === diff && names.length ? names.map(n => `${n.name} ${usd(n.c)}`) : [],
+        });
+      } else {
+        out.push({ sec: secName(col.name, items), sub: null, owner: o.id, desc: `${col.name} (from bill summary)`, kind: diff < 0 ? 'credit' : 'charge', synthetic: true, c: diff, notes: ['Detail for this charge could not be read; amount taken from the summary table.'] });
+        warnings.push(`Used the summary amount for ${o.id === 'Account' ? 'Account' : fmtPhone(o.id)} · ${col.name}.`);
+      }
+    }
+  }
+  // detail sections that have no summary column (e.g. a separate credits section)
+  for (const it of items) if (!catCols.some(c => norm(c.name) === norm(it.sec))) warnings.push(`“${it.sec}” has no column in the summary table; its items are included as read.`);
+
+  const sumItems = out.reduce((s, i) => s + i.c, 0);
+  if (sumItems !== totals.total) {
+    out.push({ sec: 'OTHER', owner: 'Account', desc: 'Unexplained difference', kind: 'other', synthetic: true, c: totals.total - sumItems, notes: ['The detailed charges did not add up to the summary total; this balances it. Check the bill.'] });
+    warnings.push('Detailed charges did not add up to the summary total; a balancing item was added.');
+  }
+  const bf = parseBalanceForward(pages, end, key);
+  if (!bf && totalDue != null && totalDue !== totals.total) {
+    out.push({ sec: 'OTHER', owner: 'Account', desc: 'Balance carried from earlier bills', kind: 'other', synthetic: true, c: totalDue - totals.total, notes: ['Total due differs from this month’s charges (past-due balance or payment adjustment).'] });
+    warnings.push('Total due includes an amount from earlier bills.');
+  }
+
+  const final = out.map((it, i) => ({
+    id: `${norm(it.sec).slice(0, 4)}-${it.owner === 'Account' ? 'A' : it.owner.slice(-4)}-${i}`,
+    sec: it.sec, owner: it.owner, desc: it.desc, c: it.c,
+    kind: it.kind || (it.c < 0 ? (norm(it.sec) === 'EQUIPMENT' ? 'promo' : 'credit') : 'charge'),
+    notes: it.notes || [], info: it.info || {}, inc: !!it.inc, synthetic: !!it.synthetic,
+  }));
+
+  return {
+    v: 2, key, acct4: acct.slice(-4), usage: parseUsage(pages), bf,
+    label: `${MONTHS[end.m]} ${end.y}`,
+    period: `${start ? start.text.replace(/, \d{4}$/, '') : ''} – ${end.text}`,
+    due: due ? due.text : '', totalDue: totalDue ?? totals.total, chargesTotal: totals.total,
+    lastPaid: lp ? { c: cents(lp[1]), on: lp[2] } : null,
+    cols: catCols.map(c => c.name),
+    lines: lines.map(l => ({ id: l.id, type: l.type, removed: l.removed, hasPlan: l.hasPlan, total: l.total })),
+    voiceLinesBilled: vl ? +vl[1] : null,
+    accountTotal: account.total,
+    items: final, warnings, parsedAt: new Date().toISOString(),
+  };
+}
+
+// A line takes a share of the account plan only when its Plans cell says "Included".
+function planIncluded(vals) {
+  const k = Object.keys(vals).find(n => /^plans?$/i.test(n.trim()));
+  return k ? !!vals[k].inc : !!Object.values(vals).find(v => v.inc);
+}
+
+// "Balance forward" (page 2): previous balance, payments, and credits & adjustments T-Mobile
+// applied between bills. A credit applied before the autopay already lowered what was paid;
+// one applied after it lowers this bill's total due.
+const isoMD = (md, end) => {
+  const m = /^([A-Z][a-z]{2}) (\d{1,2})$/.exec(md || ''); if (!m || !end) return '';
+  const mo = MON[m[1]], y = mo > end.m ? end.y - 1 : end.y;
+  return `${y}-${String(mo).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`;
+};
+function parseBalanceForward(pages, end, key) {
+  for (let pi = 0; pi < Math.min(pages.length, 4); pi++) {
+    const pg = pages[pi];
+    const prev = pg.items.find(i => i.str.trim() === 'Previous balance');
+    if (!prev) continue;
+    const head = pg.items.filter(i => i.str.trim() === 'BALANCE FORWARD' && i.y <= prev.y + 1).sort((a, b) => b.y - a.y)[0];
+    const stop = pg.items.filter(i => i.str.trim() === 'THIS BILL SUMMARY' && i.y > prev.y).sort((a, b) => a.y - b.y)[0];
+    const sel = pg.items.filter(i => i.str.trim() && i.y >= (head ? head.y : prev.y) - 1 && i.y < (stop ? stop.y : prev.y + 300));
+    const bf = { amount: null, prev: null, payments: [], credits: [] };
+    for (const r of rows(sel, 3)) {
+      const cells = r.cells.map(c => ({ ...c, s: c.str.trim() }));
+      const first = cells[0].s;
+      const amt = [...cells].reverse().find(c => cents(c.s) != null);
+      const date = cells.find(c => /^[A-Z][a-z]{2} \d{1,2}$/.test(c.s));
+      if (!amt) continue;
+      if (/^BALANCE FORWARD/.test(first)) bf.amount = cents(amt.s);
+      else if (/^Previous balance/i.test(first)) bf.prev = cents(amt.s);
+      else if (/^Payment/i.test(first)) bf.payments.push({ date: isoMD(date && date.s, end), c: Math.abs(cents(amt.s)) });
+      else if (/^Credits? (&|and) adjustments?/i.test(first)) {
+        const own = cells.find((c, k) => k > 0 && (PHONE.test(c.s) || c.s === 'Account'));
+        const label = cells.filter((c, k) => k > 0 && c !== own && c !== date && c !== amt).map(c => c.s).join(' ');
+        bf.credits.push({ date: isoMD(date && date.s, end), owner: !own || own.s === 'Account' ? 'Account' : digits(own.s), label: label || 'Credit', c: cents(amt.s) });
+      }
+    }
+    if (bf.amount == null && !bf.credits.length) continue;
+    bf.payDate = bf.payments.map(p => p.date).filter(Boolean).sort().pop() || '';
+    const seen = {};
+    for (const cr of bf.credits) {
+      cr.pre = !!(bf.payDate && cr.date && cr.date <= bf.payDate);
+      let id = `CR-${key}-${(cr.date || '').slice(5).replace('-', '')}-${Math.abs(cr.c)}-${cr.owner === 'Account' ? 'A' : cr.owner.slice(-4)}`;
+      seen[id] = (seen[id] || 0) + 1; if (seen[id] > 1) id += '-' + seen[id];
+      cr.id = id;
+    }
+    // what's left of the balance forward once the credits applied after the payment are counted
+    bf.residue = (bf.amount || 0) - bf.credits.filter(c => !c.pre).reduce((t, c) => t + c.c, 0);
+    return bf;
+  }
+  return null;
+}
+
+const shortIso = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${MONTHS[+m[2]]} ${+m[3]}` : ''; };
+
+// Turn the Balance forward credits into items of the split (and drop the older lump-sum item).
+function withCredits(bill) {
+  if (!bill || bill._cr) return bill;
+  if (!bill.bf) return { ...bill, _cr: true, preCredits: 0 };
+  const bf = bill.bf;
+  const items = (bill.items || []).filter(i => !(i.synthetic && /^Balance carried/.test(i.desc)));
+  for (const cr of bf.credits || []) {
+    items.push({ id: cr.id, sec: 'CREDITS', owner: cr.owner, desc: cr.label, c: cr.c, kind: cr.c < 0 ? 'credit' : 'charge', bfCredit: true, synthetic: true, date: cr.date, pre: cr.pre, info: {},
+      notes: [`Applied ${shortIso(cr.date)}${bf.payDate ? `, ${cr.pre ? 'before' : 'after'} the ${shortIso(bf.payDate)} payment` : ''}${cr.c < 0 ? (cr.pre ? ', so it already lowered that payment and is passed on here' : ', lowering this bill’s total due') : ''}`] });
+  }
+  if (bf.residue) items.push({ id: 'BFR-' + bill.key, sec: 'OTHER', owner: 'Account', desc: 'Balance carried from the last bill', c: bf.residue, kind: 'other', synthetic: true, info: {}, notes: ['Part of the previous balance not explained by a payment or credit.'] });
+  const pre = (bf.credits || []).filter(c => c.pre).reduce((t, c) => t - c.c, 0);
+  return { ...bill, items, _cr: true, preCredits: pre };
+}
+const expand = b => withCredits(withKickback(b));
+
+// "You used" sidebar: data used per line this bill period, in GB
+function parseUsage(pages) {
+  const usage = {};
+  for (const pg of pages) {
+    const sc = pg.width / 612;
+    const side = pg.items.filter(i => i.x > 418 * sc && i.str.trim());
+    for (const ph of side.filter(i => PHONE.test(i.str.trim()))) {
+      const num = side.find(i => /^\d+(\.\d+)?$/.test(i.str.trim()) && Math.abs(i.y - ph.y) < 3 && i.x > ph.x + 60 * sc);
+      const unit = num && side.find(i => /^(GB|MB|KB)$/.test(i.str.trim()) && Math.abs(i.y - num.y) < 6 && i.x > num.x);
+      if (!unit) continue;
+      const u = unit.str.trim(), v = parseFloat(num.str) / (u === 'MB' ? 1024 : u === 'KB' ? 1048576 : 1);
+      usage[digits(ph.str)] = Math.round(v * 100) / 100;
+    }
+  }
+  return usage;
+}
+
+function secName(colName, items) {
+  const hit = items.find(i => norm(i.sec) === norm(colName));
+  return hit ? hit.sec : colName.toUpperCase();
+}
+
+// Pull structured facts out of an item's notes.
+function enrich(it) {
+  const t = it.notes.join(' ');
+  const info = {};
+  const ins = /Installment (\d+) of (\d+)/.exec(t);
+  if (ins) { info.n = +ins[1]; info.of = +ins[2]; }
+  const bal = /Balance: (\$[\d,]+\.\d{2})/.exec(t);
+  if (bal) info.balance = cents(bal[1]);
+  const w = /(\$[\d,]+\.\d{2}) installment with (\$[\d,]+\.\d{2}) (.+?)(?: \(ID\d+\))?(?: ID:|$)/.exec(t);
+  if (w) { info.gross = cents(w[1]); info.promo = cents(w[2]); info.promoName = w[3].trim(); }
+  const inc = [...t.matchAll(/Includes (\$[\d,]+\.\d{2}) ([A-Za-z0-9 ]+?(Discount|Credit))/g)];
+  if (inc.length) info.includes = inc.map(m => ({ c: cents(m[1]), what: m[2] }));
+  it.info = info;
+  it.notes = it.notes.filter(n => !/^Promotional credits apply/.test(n));
+}
+
+// Human-readable detail for an item
+function includesOf(it) {
+  const t = (it.notes || []).filter(n => /^Includes /.test(n)).join(' ');
+  const m = [...t.matchAll(/(\$[\d,]+\.\d{2}) ([A-Z][A-Za-z0-9 ]*? (?:Discount|Credit))/g)].map(x => ({ c: cents(x[1]), what: x[2] }));
+  const all = m.length ? m : ((it.info || {}).includes || []);
+  return it.kbSplit ? all.filter(x => !/kickback/i.test(x.what)) : all;
+}
+
+// T-Mobile folds the Kickback into the account plan charge. Show it as its own credit so it
+// can go to the line that earned it. Works on saved bills too; the stored data is not changed.
+function withKickback(bill) {
+  if (!bill || bill._kb) return bill;
+  if ((bill.items || []).some(i => i.kickback)) return { ...bill, _kb: true };
+  const items = [];
+  for (const it of bill.items || []) {
+    if (it.owner === 'Account' && norm(it.sec) === 'PLANS' && it.c > 0) {
+      const kb = includesOf(it).filter(x => /kickback/i.test(x.what)).reduce((s, x) => s + x.c, 0);
+      if (kb) {
+        items.push({ ...it, c: it.c + kb, kbSplit: kb });
+        items.push({ id: it.id + '-KB', sec: it.sec, owner: 'Account', desc: 'Kickback discount', c: -kb, kind: 'credit', synthetic: true, kickback: true, info: {}, notes: ['On the bill this is folded into the plan charge; shown here on its own so it goes to the line that earned it.'] });
+        continue;
+      }
+    }
+    items.push(it);
+  }
+  return { ...bill, items, _kb: true };
+}
+
+// Which line(s) earned a Kickback: lines that used 2 GB or less. T-Mobile credits it on the
+// following bill, so the previous bill's usage is checked first, then this bill's.
+// Your Kickback order comes first (e.g. one $10 credit → 1st choice, two → 1st and 2nd);
+// any credits beyond it go to other lines that used 2 GB or less.
+function kickbackMatch(bill, prev, amount, priority = []) {
+  const n = Math.round(Math.abs(amount) / 1000);
+  if (!n) return null;
+  const onBill = id => bill.lines.some(l => l.id === id && !l.removed);
+  const pri = [...new Set(priority)].filter(onBill);
+  if (n <= pri.length) return { lines: pri.slice(0, n), basis: 'priority', usage: {} };
+  const need = n - pri.length;
+  for (const [src, basis] of [[prev, 'prev'], [bill, 'same']]) {
+    if (!src || !src.usage || !Object.keys(src.usage).length) continue;
+    const c = Object.entries(src.usage).filter(([id, gb]) => gb <= 2 && onBill(id) && !pri.includes(id)).sort((a, b) => a[1] - b[1]);
+    if (c.length === need) return { lines: [...pri, ...c.map(x => x[0])], basis, label: src.label, usage: Object.fromEntries(c), pri };
+  }
+  return null;
+}
+
+function itemDetail(it) {
+  const f = it.info || {}, bits = [];
+  if (f.gross != null) bits.push(`${usd(f.gross)} installment − ${usd(f.promo)} promo credit`);
+  if (f.n) bits.push(`${it.c < 0 ? 'promo credit' : 'payment'} ${f.n} of ${f.of}`);
+  if (f.balance != null) bits.push(`${usd(f.balance)} left to pay`);
+  const inc = includesOf(it);
+  if (inc.length) bits.push('after ' + inc.map(x => `${usd(x.c)} ${x.what.replace(/ Discount$/, ' discount').replace(/ Credit$/, ' credit')}`).join(' and '));
+  if (norm(it.sec) === 'PLANS' && it.owner === 'Account' && it.c > 0) bits.push('taxes & fees included in the price');
+  if (norm(it.sec) === 'PLANS' && it.owner !== 'Account' && it.c) bits.push('this line’s own plan charge, not shared');
+  if (it.kind === 'tax' && it.notes.length) bits.push(it.notes.join(', '));
+  if (it.synthetic && it.kind !== 'tax' && (it.notes || []).length) bits.push(it.notes.join(' '));
+  if (!bits.length && !it.synthetic) {
+    const n = it.notes.filter(x => !/^ID: \d/.test(x)).join(' ');
+    if (n) bits.push(n);
+  }
+  return bits.join(' · ');
+}
+
+// ---------------- Allocation ----------------
+const GROUPS = { PLANS: 'Plan share', EQUIPMENT: 'Device payments', SERVICES: 'Services & add-ons', ONETIMECHARGES: 'One-time charges', CREDIT: 'Credits & adjustments', OTHER: 'Other' };
+
+function groupOf(it) {
+  const s = norm(it.sec);
+  if (it.kind === 'credit' && s !== 'EQUIPMENT') return GROUPS.CREDIT;
+  return GROUPS[s] || it.sec.charAt(0) + it.sec.slice(1).toLowerCase();
+}
+
+function defaultSettings() {
+  return { v: 1, names: {}, planMode: 'line', creditMode: 'plan', itemRules: {}, order: [], kickbackPriority: [], collector: '', payTo: {}, ledgerStart: '', ledgerStarts: {} };
+}
+
+function personOf(lineId, settings) {
+  const n = (settings.names || {})[lineId];
+  return n && n.trim() ? n.trim() : `Unassigned · ${shortPhone(lineId)}`;
+}
+
+// Decided by each month's bill alone: on the bill, not removed, and "Included" under Plans.
+function sharesPlan(line) {
+  return !!line && !line.removed && !!line.hasPlan;
+}
+
+function planStatus(line, bill) {
+  if (line.removed) return { yes: false, text: 'removed on this bill — no plan share' };
+  if (line.hasPlan) return { yes: true, text: '“Included” on this bill — pays a plan share' };
+  const own = (bill.items || []).filter(i => i.owner === line.id && norm(i.sec) === 'PLANS' && i.c);
+  if (own.length) return { yes: false, text: `billed its own plan (${usd(own.reduce((s, i) => s + i.c, 0))}) — no share of the account plan` };
+  return { yes: false, text: 'not “Included” on this bill — no plan share' };
+}
+
+function defaultRule(it, settings, ctx) {
+  if (it.owner !== 'Account') return { t: 'owner' };
+  if (it.kind === 'tax') return { t: 'follow' };
+  // a credit from the Balance forward section is decided one by one, never by an "every month" rule
+  const r = it.bfCredit ? null : (settings.itemRules || {})[normDesc(it.desc)];
+  if (r) return r;
+  if (it.kickback) {
+    const m = ctx && ctx.bill ? kickbackMatch(ctx.bill, ctx.prev, it.c, settings.kickbackPriority || []) : null;
+    if (m) return { t: 'lines', lines: m.lines, auto: true, basis: m.basis, label: m.label, usage: m.usage };
+    return { t: 'plan', unmatched: true };
+  }
+  if (it.c < 0) return settings.creditMode === 'person' ? { t: 'people' } : { t: 'plan' };
+  return { t: 'plan' };
+}
+
+// Largest-remainder rounding: integer parts that add up to exactly `target`.
+function roundTo(exacts, target) {
+  const r = exacts.map((x, i) => { const b = Math.floor(x + 1e-7); return { i, b, f: x - b }; });
+  let left = target - r.reduce((s, e) => s + e.b, 0);
+  const order = [...r].sort((a, b) => b.f - a.f || a.i - b.i);
+  for (let k = 0; left > 0 && k < order.length; k++, left--) order[k].b++;
+  for (let k = order.length - 1; left < 0 && k >= 0; k--, left++) order[k].b--;
+  return r.map(e => e.b);
+}
+
+// Round a people × charges table of exact shares to cents so that every charge's parts add to
+// the charge and every person's parts add to their (already rounded) total. Each cell moves < 1¢.
+function controlledRound(E, colTotals, rowTotals) {
+  const I = E.length, J = colTotals.length, eps = 1e-7;
+  const F = E.map(r => r.map(x => Math.floor(x + eps)));
+  const R = E.map((r, i) => r.map((x, j) => x - F[i][j]));
+  const colLeft = colTotals.map((a, j) => a - F.reduce((s, r) => s + r[j], 0));
+  const rowLeft = rowTotals.map((t, i) => t - F[i].reduce((s, x) => s + x, 0));
+  const X = E.map(r => r.map(() => 0));
+  const fallback = () => { // charges stay exact; a person may be off their rounded total by a cent or two
+    const out = F.map(r => r.slice());
+    for (let j = 0; j < J; j++) {
+      const need = colTotals[j] - F.reduce((s, r) => s + r[j], 0);
+      const order = [...Array(I).keys()].filter(i => R[i][j] > eps).sort((a, b) => R[b][j] - R[a][j]);
+      for (let k = 0; k < need && k < order.length; k++) out[order[k]][j]++;
+    }
+    return out;
+  };
+  if (rowLeft.some(v => v < 0) || colLeft.some(v => v < 0)) return fallback();
+  // augmenting paths: column j -> row i over an unused fractional cell; a full row passes it on
+  // by giving up one of its used cells (i, j2), which re-opens column j2.
+  const augment = j0 => {
+    const seenC = new Set([j0]), seenR = new Set();
+    const prevR = new Map(), prevC = new Map(); // row -> col it was reached from; col -> row
+    let frontier = [j0];
+    while (frontier.length) {
+      const next = [];
+      for (const j of frontier) {
+        const rows = [...Array(I).keys()].filter(i => !seenR.has(i) && !X[i][j] && R[i][j] > eps).sort((a, b) => R[b][j] - R[a][j]);
+        for (const i of rows) {
+          seenR.add(i); prevR.set(i, j);
+          if (rowLeft[i] > 0) {
+            // apply path
+            let ii = i;
+            for (;;) {
+              const jj = prevR.get(ii); X[ii][jj] = 1;
+              if (jj === j0) break;
+              const i2 = prevC.get(jj); X[i2][jj] = 0; ii = i2;
+            }
+            rowLeft[i]--; colLeft[j0]--;
+            return true;
+          }
+          for (let j2 = 0; j2 < J; j2++) if (X[i][j2] && !seenC.has(j2)) { seenC.add(j2); prevC.set(j2, i); next.push(j2); }
+        }
+      }
+      frontier = next;
+    }
+    return false;
+  };
+  for (let j = 0; j < J; j++) while (colLeft[j] > 0) if (!augment(j)) return fallback();
+  if (rowLeft.some(v => v !== 0)) return fallback();
+  return F.map((r, i) => r.map((f, j) => f + X[i][j]));
+}
+
+// Exact (fractional-cent) split by weights.
+function splitExact(total, weights) {
+  const W = [...weights.values()].reduce((s, w) => s + w, 0);
+  const m = new Map();
+  if (W) for (const [k, w] of weights) if (w > 0) m.set(k, total * w / W);
+  return m;
+}
+
+function each(c, n) {
+  if (!n) return usd(c);
+  const v = Math.abs(c) / n / 100;
+  const two = Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, three = Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6;
+  const d = two ? 2 : 3;
+  return (two || three ? '' : '≈') + (c < 0 ? '−' : '') + '$' + v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+const RULE_TEXT = { line: 'given to one line', lines: 'given to the lines that earned it', owner: 'line owner', plan: 'split like the plan', people: 'split equally by person', some: 'split among chosen people', one: 'assigned to one person', follow: 'follows the charge it’s on' };
+const ruleText = r => RULE_TEXT[r.t] || r.t;
+
+function computeSplit(rawBill, settings, prevBill) {
+  settings = { ...defaultSettings(), ...(settings || {}) };
+  const bill = expand(rawBill);
+  const ctx = { bill, prev: prevBill || null };
+  const ov = bill.overrides || {};
+  const planLines = bill.lines.filter(l => sharesPlan(l, settings));
+  const planW = new Map();
+  for (const l of planLines) {
+    const p = personOf(l.id, settings);
+    planW.set(p, settings.planMode === 'person' ? 1 : (planW.get(p) || 0) + 1);
+  }
+  const planCount = [...planW.values()].reduce((s, w) => s + w, 0);
+  const unit = settings.planMode === 'person' ? 'people' : 'lines';
+  const alloc = new Map(), how = new Map(), rules = new Map();
+  const ruleFor = it => ov[it.id] || defaultRule(it, settings, ctx);
+
+  const apply = (it, rule) => {
+    let w = new Map(), h = '', share = p => '';
+    if (rule.t === 'owner' && it.owner !== 'Account') { w.set(personOf(it.owner, settings), 1); h = `your line ${shortPhone(it.owner)}`; }
+    else if (rule.t === 'one' && rule.who) { w.set(rule.who, 1); h = 'assigned to you'; }
+    else if (rule.t === 'line' && rule.line) { w.set(personOf(rule.line, settings), 1); h = `given to line ${shortPhone(rule.line)}`; }
+    else if (rule.t === 'lines' && (rule.lines || []).length) {
+      for (const id of rule.lines) { const p = personOf(id, settings); w.set(p, (w.get(p) || 0) + 1); }
+      h = rule.auto
+        ? `goes to ${rule.lines.map(id => (rule.usage || {})[id] != null ? `${shortPhone(id)} (${rule.usage[id]} GB ${rule.basis === 'prev' ? 'on the ' + rule.label + ' bill' : 'on this bill'})` : `${shortPhone(id)} (your Kickback order)`).join(', ')}`
+        : `given to line${rule.lines.length > 1 ? 's' : ''} ${rule.lines.map(shortPhone).join(', ')}`;
+      if (rule.lines.length > 1) share = p => `${w.get(p)} of ${rule.lines.length} lines`;
+    }
+    else if (rule.t === 'some' && (rule.who || []).length) { rule.who.forEach(p => w.set(p, 1)); h = `split ${w.size} ways among chosen people`; share = () => `1 of ${w.size} people`; }
+    else if (rule.t === 'people' && planW.size) { planW.forEach((_, p) => w.set(p, 1)); h = `split equally, ${w.size} people`; share = () => `1 of ${w.size} people`; }
+    if (!w.size) {
+      w = new Map(planW);
+      h = `${usd(it.c)} ÷ ${planCount} ${unit} = ${each(it.c, planCount)} each`;
+      share = p => settings.planMode === 'person' ? `1 of ${planCount} people` : `${w.get(p)} of ${planCount} lines`;
+    }
+    alloc.set(it.id, splitExact(it.c, w));
+    how.set(it.id, { text: h, share });
+  };
+
+  for (const it of bill.items) { const r = ruleFor(it); rules.set(it.id, r); if (r.t !== 'follow') apply(it, r); }
+  for (const it of bill.items) {
+    if (rules.get(it.id).t !== 'follow') continue;
+    const sib = bill.items.filter(s => s !== it && s.owner === it.owner && s.sec === it.sec && rules.get(s.id).t !== 'follow' && s.c > 0);
+    const w = new Map();
+    for (const s of sib) for (const [p, c] of alloc.get(s.id)) w.set(p, (w.get(p) || 0) + c);
+    if (sib.length && [...w.values()].some(v => v > 0)) {
+      alloc.set(it.id, splitExact(it.c, w));
+      const names = sib.filter(s => s.c).map(s => s.desc.replace(/\s*\(ID\d+\)/, '').replace(/ with T-Mobile Discount$/, ''));
+      how.set(it.id, { text: it.owner === 'Account' ? `same split as ${names.join(' + ')}` : `your line ${shortPhone(it.owner)}`, share: () => '' });
+    } else apply(it, { t: 'plan' });
+  }
+
+  // people with exact shares, then rounding that keeps every charge AND every person's total exact
+  const people = new Map();
+  const get = p => { if (!people.has(p)) people.set(p, { name: p, exact: 0, rows: [], lines: [] }); return people.get(p); };
+  for (const l of bill.lines) if (!l.removed || l.total || sharesPlan(l, settings)) get(personOf(l.id, settings)).lines.push(l.id);
+  const its = bill.items.filter(it => it.c);
+  for (const it of its) {
+    for (const [p, x] of alloc.get(it.id)) {
+      const P = get(p), h = how.get(it.id);
+      P.exact += x;
+      P.rows.push({ id: it.id, grp: groupOf(it), owner: it.owner, desc: it.desc, kind: it.kind, x, full: it.c, how: h.text, share: h.share(p), rule: rules.get(it.id).t, detail: itemDetail(it), key: `${groupOf(it)}|${it.owner}|${normDesc(it.desc)}` });
+    }
+  }
+  const list = [...people.values()].filter(P => P.rows.length || P.lines.length);
+  const target = its.reduce((s, i) => s + i.c, 0);
+  const tot = roundTo(list.map(P => P.exact), target);
+  const col = new Map(its.map((it, j) => [it.id, j]));
+  const E = list.map(P => { const r = new Array(its.length).fill(0); for (const w of P.rows) r[col.get(w.id)] += w.x; return r; });
+  const M = controlledRound(E, its.map(i => i.c), tot);
+  list.forEach((P, i) => {
+    for (const r of P.rows) r.c = M[i][col.get(r.id)];
+    P.total = P.rows.reduce((s, r) => s + r.c, 0);
+  });
+  list.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  const sum = list.reduce((s, P) => s + P.total, 0);
+  return { people: list, planCount, unit, planLines: planLines.map(l => l.id), sum, target, balanced: sum === target, pre: bill.preCredits || 0, rules, bill };
+}
+
+// What changed for each person versus an earlier bill's split
+function deltas(cur, prev) {
+  if (!prev) return null;
+  const byName = new Map(prev.people.map(P => [P.name, P]));
+  const res = new Map();
+  for (const P of cur.people) {
+    const Q = byName.get(P.name);
+    const a = new Map(), b = new Map(), lab = new Map();
+    for (const r of P.rows) { a.set(r.key, (a.get(r.key) || 0) + r.c); lab.set(r.key, r); }
+    if (Q) for (const r of Q.rows) { b.set(r.key, (b.get(r.key) || 0) + r.c); if (!lab.has(r.key)) lab.set(r.key, r); }
+    const drivers = [];
+    for (const k of new Set([...a.keys(), ...b.keys()])) {
+      const d = (a.get(k) || 0) - (b.get(k) || 0);
+      if (!d) continue;
+      const r = lab.get(k);
+      const state = !b.has(k) || !b.get(k) ? 'new' : (!a.has(k) || !a.get(k) ? 'gone' : 'changed');
+      drivers.push({ d, state, desc: r.desc, owner: r.owner, grp: r.grp, before: b.get(k) || 0, after: a.get(k) || 0 });
+    }
+    drivers.sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+    res.set(P.name, { d: P.total - (Q ? Q.total : 0), isNew: !Q, drivers });
+  }
+  for (const Q of prev.people) if (!res.has(Q.name)) res.set(Q.name, { d: -Q.total, gone: true, drivers: [] });
+  return res;
+}
+
+const lineWho = (id, settings) => (settings.names || {})[id] ? `${personOf(id, settings)} · ${shortPhone(id)}` : fmtPhone(id);
+// Things that will change on coming bills
+function headsUp(rawBill, settings, prevBill) {
+  const bill = expand(rawBill);
+  const out = [];
+  for (const it of bill.items.filter(i => i.kickback)) {
+    const r = (bill.overrides || {})[it.id] || defaultRule(it, settings, { bill, prev: prevBill });
+    if (r.unmatched) out.push({ who: 'Kickback', text: `The ${usd(-it.c)} Kickback couldn’t be matched to a line${(settings.kickbackPriority || []).length ? ` (more credits than your Kickback order covers${bill.usage ? ', and no single set of other lines used 2 GB or less' : '; add this bill’s PDF again so the page can read each line’s data use'})` : ' (set a Kickback order in People & lines)'}, so it’s shared like the plan for now. Choose its line in Every charge.` });
+  }
+  for (const it of bill.items) {
+    const f = it.info || {};
+    const who = it.owner === 'Account' ? 'Account' : lineWho(it.owner, settings);
+    if (norm(it.sec) === 'EQUIPMENT' && f.n && f.of) {
+      const left = f.of - f.n;
+      if (it.c > 0 && left === 0) out.push({ who, text: `${it.desc}: final payment is on this bill — ${usd(it.c)} drops off next month.` });
+      else if (it.c > 0 && left === 1) out.push({ who, text: `${it.desc}: 1 payment left${f.balance != null ? ` (${usd(f.balance)})` : ''}, then it’s paid off.` });
+      if (it.c < 0 && left <= 1) out.push({ who, text: `${it.desc}: promo credit ${left ? 'has 1 month left' : 'ends with this bill'} — the line will owe the full installment if payments continue.` });
+    }
+    if (/Device Connection Charge/i.test(it.desc)) out.push({ who, text: 'New device connected. If it was financed through T-Mobile, expect a monthly installment to start on a coming bill.' });
+  }
+  const removed = bill.lines.filter(l => l.removed);
+  for (const l of removed) out.push({ who: lineWho(l.id, settings), text: `Removed on this bill, so it pays no plan share${l.total ? ` (it still owes ${usd(l.total)} in its own charges)` : ''}.` });
+  for (const l of bill.lines.filter(l => !l.removed && !l.hasPlan)) {
+    const own = bill.items.filter(i => i.owner === l.id && norm(i.sec) === 'PLANS' && i.c).reduce((s, i) => s + i.c, 0);
+    out.push({ who: lineWho(l.id, settings), text: own ? `Billed its own plan charge (${usd(own)}) this month, so it doesn’t share the account plan.` : 'Not “Included” under Plans this month, so it pays no plan share.' });
+  }
+  if (bill.voiceLinesBilled) {
+    const active = bill.lines.filter(l => !l.removed).length;
+    const inc = bill.lines.filter(l => sharesPlan(l)).length;
+    if (bill.voiceLinesBilled !== inc) out.unshift({ who: 'Plan', text: `T-Mobile’s summary counts ${bill.voiceLinesBilled} voice lines; ${inc} are “Included” in the plan this month and share it${active !== inc ? ` (${active - inc} active line${active - inc > 1 ? 's are' : ' is'} billed separately)` : ''}${bill.voiceLinesBilled - active ? `, ${bill.voiceLinesBilled - active} removed` : ''}.` });
+  }
+  return out;
+}
+
+// ---------------- Who pays whom, super balances and the payment ledger ----------------
+// settings.collector: the household that pays T-Mobile (Mom). settings.payTo: { household: household it pays }.
+// Anyone without a payTo entry pays the collector. A household that others pay through owes its
+// own share plus theirs (its "super balance").
+function payParent(name, settings) {
+  const col = settings.collector || null, to = settings.payTo || {};
+  if (!name || name === col) return null;
+  const first = to[name] && to[name] !== name ? to[name] : col;
+  // follow the chain; a loop or dead end falls back to paying the collector
+  const seen = new Set([name]);
+  let q = first;
+  while (q && q !== col) { if (seen.has(q)) return col; seen.add(q); q = to[q] && to[q] !== q ? to[q] : col; }
+  return first;
+}
+
+function flows(split, settings) {
+  const own = new Map(split.people.map(P => [P.name, P.total]));
+  const names = [...own.keys()];
+  const parent = new Map(names.map(n => [n, payParent(n, settings)]));
+  const kids = n => names.filter(m => parent.get(m) === n);
+  const sub = n => (own.get(n) || 0) + kids(n).reduce((s, k) => s + sub(k), 0);
+  return names.filter(n => parent.get(n)).map(n => ({
+    from: n, to: parent.get(n), own: own.get(n) || 0,
+    kids: kids(n).map(k => ({ name: k, amt: sub(k) })).filter(k => k.amt), due: sub(n),
+  }));
+}
+
+function isoOf(text) {
+  const d = parseDate(text);
+  return d ? `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}` : '';
+}
+function billDate(bill) {
+  return isoOf(bill.due) || isoOf((bill.period || '').split('–').pop()) || `${bill.key}-28`;
+}
+
+// rows: [{ key, label, date, split }] for the bills being tracked; payments: [{ id, date, from, to, c, kind, note }]
+function ledgers(rows, payments, settings) {
+  const L = new Map();
+  const get = (from, to) => { const k = from + '→' + to; if (!L.has(k)) L.set(k, { key: k, from, to, entries: [] }); return L.get(k); };
+  // each payer→payee can start counting at its own bill (settings.ledgerStarts), else the shared start
+  const startOf = (from, to) => (settings.ledgerStarts || {})[from + '\u2192' + to] || settings.ledgerStart || '';
+  for (const r of rows) for (const f of flows(r.split, settings)) {
+    if (!f.due) continue;
+    const st = startOf(f.from, f.to);
+    if (st && r.key < st) continue;
+    get(f.from, f.to).entries.push({ date: r.date, kind: 'bill', bill: r.key, what: `${r.label} bill`, amt: f.due,
+      detail: f.kids.length ? `${usd(f.own)} own + ${f.kids.map(k => `${k.name} ${usd(k.amt)}`).join(' + ')}` : '' });
+  }
+  for (const p of payments) {
+    if (!p || !p.from || !p.to || !p.c) continue;
+    const adj = p.kind === 'adjust';
+    get(p.from, p.to).entries.push({ date: p.date || '', kind: adj ? 'adjust' : 'payment', id: p.id, what: p.note || (adj ? 'Balance adjustment' : 'Payment'), amt: adj ? p.c : -Math.abs(p.c) });
+  }
+  for (const l of L.values()) {
+    l.entries.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'bill' ? -1 : 1) - (b.kind === 'bill' ? -1 : 1));
+    let bal = 0;
+    for (const e of l.entries) { bal += e.amt; e.bal = bal; }
+    l.balance = bal;
+    l.billed = l.entries.filter(e => e.kind === 'bill').reduce((s, e) => s + e.amt, 0);
+    l.paid = -l.entries.filter(e => e.kind === 'payment').reduce((s, e) => s + e.amt, 0);
+    l.lastPay = [...l.entries].reverse().find(e => e.kind === 'payment') || null;
+  }
+  for (const l of L.values()) l.start = startOf(l.from, l.to);
+  return [...L.values()].sort((a, b) => a.to.localeCompare(b.to) || a.from.localeCompare(b.from));
+}
+
+
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PAL = ['#e6261f', '#0a5cff', '#ffb400', '#00a05a', '#8a3ffc', '#00a3c7', '#e8559a', '#a0522d', '#1f9e89', '#5b6475'];
+const GROUP_ORDER = ['Plan share', 'Device payments', 'Services & add-ons', 'One-time charges', 'Credits & adjustments', 'Other'];
+const LS = 'phone-bill-split-v1';
+
+const S = { payments: {}, notes: {}, cnotes: {}, settings: defaultSettings(), bills: {}, sel: null, db: null, dbState: 'pending', loading: true, busy: '', msg: null, armed: null, assets: null, downloads: null, capsReady: false };
+const TRASH = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v5M10 8v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BLOB = window.BILL_BLOB_BASE || '/_blob/';
+const pdfId = b => b && b.pdf && /^[A-Za-z0-9_-]{8,64}$/.test(b.pdf.id || '') ? b.pdf.id : null;
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (c) { S.settings = { ...defaultSettings(), ...c.settings }; S.bills = c.bills || {}; S.payments = c.payments || {}; S.notes = c.notes || {}; S.cnotes = c.cnotes || {}; } } catch (e) { }
+const lsSave = () => { try { localStorage.setItem(LS, JSON.stringify({ settings: S.settings, bills: S.bills, payments: S.payments, notes: S.notes, cnotes: S.cnotes })); } catch (e) { } };
+const keys = () => Object.keys(S.bills).sort().reverse();
+S.sel = keys()[0] || null;
+
+const colorOf = name => {
+  if (name.startsWith('Unassigned')) return '#8a919e';
+  const o = S.settings.order || [];
+  let i = o.indexOf(name);
+  if (i < 0) i = o.length + [...name].reduce((s, c) => s + c.charCodeAt(0), 0);
+  return PAL[i % PAL.length];
+};
+const inkOn = c => c === '#ffb400' ? '#111' : '#fff';
+const delta = (c, cls = true) => c ? `<span class="${cls ? (c > 0 ? 'up' : 'down') : ''} num">${c > 0 ? '▲' : '▼'} ${usd(Math.abs(c))}</span>` : '<span class="mute">no change</span>';
+const shortDesc = d => String(d).replace(/\s*\(ID\d+\)/, '').replace(/ with T-Mobile Discount$/, '');
+const ownerTag = o => o === 'Account' ? 'Account' : fmtPhone(o);
+
+// ---------- storage ----------
+const writing = {};
+function dbSet(path, val) {
+  if (!S.db) return;
+  const w = writing[path] || (writing[path] = { busy: false, next: undefined });
+  w.next = val;
+  if (!w.busy) pump(path);
+}
+async function pump(path) {
+  const w = writing[path]; w.busy = true;
+  while (w.next !== undefined) {
+    const v = w.next; w.next = undefined;
+    try { if (v === null) await S.db.doc(path).delete(); else await S.db.doc(path).set(v); }
+    catch (e) { say('err', 'Couldn’t save that change: ' + (e && e.message || e)); }
+  }
+  w.busy = false;
+}
+let setT;
+function saveSettings() { lsSave(); clearTimeout(setT); setT = setTimeout(() => dbSet('settings/main', JSON.parse(JSON.stringify(S.settings))), 500); }
+function saveBill(b) { S.bills[b.key] = b; lsSave(); dbSet('bills/' + b.key, JSON.parse(JSON.stringify(b))); }
+function deleteBill(k) {
+  const b = S.bills[k], id = pdfId(b);
+  delete S.bills[k]; lsSave(); dbSet('bills/' + k, null);
+  if (S.sel === k) S.sel = keys()[0] || null;
+  if (id && S.assets) S.assets.delete(id).catch(() => { });
+}
+// Two taps to delete: the first arms the button for 4 seconds.
+function armDelete(k) {
+  if (S.armed === k) { S.armed = null; const label = S.bills[k] ? S.bills[k].label : k; deleteBill(k); say('ok', `Deleted the ${label} bill.`); renderAll(); return; }
+  S.armed = k; renderAll(); setTimeout(() => { if (S.armed === k) { S.armed = null; renderAll(); } }, 4000);
+}
+async function capsReady(ms = 8000) {
+  const t0 = Date.now();
+  while (!S.capsReady && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 150));
+}
+async function downloadPdf(b) {
+  const id = pdfId(b); if (!id || !S.downloads) return;
+  try {
+    const res = await fetch(BLOB + id);
+    if (!res.ok) throw new Error(`the stored PDF could not be loaded (${res.status})`);
+    await S.downloads.save({ filename: `T-Mobile bill ${b.label}.pdf`, data: await res.blob() });
+  } catch (e) {
+    if (e && e.code === 'declined') return;
+    say('err', 'Couldn’t download the PDF: ' + (e && e.message || e));
+  }
+}
+
+function say(kind, text) { S.msg = { kind, text }; renderStatus(); }
+
+// ---------- PDF reading ----------
+let pdfjsP = null;
+function loadPdfjs() {
+  if (!pdfjsP) pdfjsP = import(new URL('./pdf.min.js', import.meta.url).href)
+    .then(m => { m.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.js', import.meta.url).href; return m; })
+    .catch(() => import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/pdf.worker.min.mjs'; return m; }));
+  return pdfjsP;
+}
+async function readPdf(file, prog) {
+  const pdfjs = await loadPdfjs();
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  const pages = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    prog(p, doc.numPages);
+    const page = await doc.getPage(p), vp = page.getViewport({ scale: 1 });
+    let tc = { items: [] };
+    try { tc = await page.getTextContent(); } catch (e) { }
+    pages.push({ width: vp.width, height: vp.height, items: tc.items.filter(i => i.str != null).map(i => ({ str: i.str, x: i.transform[4], y: vp.height - i.transform[5], w: i.width })) });
+  }
+  return pages;
+}
+async function handleFiles(list) {
+  const files = [...list].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  if (!files.length) { say('err', 'That isn’t a PDF. Download the bill from T-Mobile as a PDF and add it here.'); return; }
+  const added = [];
+  for (const f of files) {
+    S.busy = `Reading ${f.name}…`; renderStatus();
+    try {
+      const pages = await readPdf(f, (i, n) => { S.busy = `Reading ${f.name} — page ${i} of ${n}`; renderStatus(); });
+      const bill = parseBill(pages);
+      const old = S.bills[bill.key];
+      bill.overrides = {};
+      if (old && old.overrides) for (const [id, r] of Object.entries(old.overrides)) {
+        const a = old.items.find(i => i.id === id), b = bill.items.find(i => i.id === id);
+        if (a && b && a.desc === b.desc && a.owner === b.owner) bill.overrides[id] = r;
+      }
+      const kept = Object.keys(bill.overrides).length;
+      const otherAcct = Object.values(S.bills).find(b => b.acct4 && bill.acct4 && b.acct4 !== bill.acct4);
+      // keep a copy of the PDF itself (owner and editors only)
+      let pdfNote = '';
+      await capsReady();
+      if (S.assets) {
+        S.busy = `Saving the PDF of ${f.name}…`; renderStatus();
+        try {
+          const r = await S.assets.upload(f, f.type === 'application/pdf' ? undefined : { type: 'application/pdf' });
+          bill.pdf = { id: r.id, name: f.name, bytes: r.sizeBytes, saved: todayStr() };
+        } catch (e) {
+          pdfNote = e && e.code === 'unsupported_type' ? e.message : `the PDF itself wasn’t saved (${e && (e.message || e.code) || e})`;
+        }
+      } else if (S.dbState === 'on') pdfNote = 'the PDF itself wasn’t saved: only the page’s owner can keep bill PDFs';
+      if (!bill.pdf && old && old.pdf) bill.pdf = old.pdf;
+      saveBill(bill); S.sel = bill.key;
+      const oldId = pdfId(old);
+      if (oldId && bill.pdf && bill.pdf.id !== oldId && S.assets) S.assets.delete(oldId).catch(() => { });
+      added.push(`${bill.label} (${usd(bill.totalDue)})${old ? ` — replaced the saved ${bill.label} bill${kept ? `, keeping your ${kept} reassignment${kept > 1 ? 's' : ''} of unchanged charges` : ''}` : ''}${bill.pdf && !pdfNote ? ', PDF saved' : ''}${pdfNote ? ' — ' + pdfNote : ''}${otherAcct ? ' — note: different account number from other saved bills' : ''}`);
+    } catch (e) {
+      say('err', `Couldn’t read ${f.name}: ${e && e.message || e}`);
+    }
+  }
+  S.busy = '';
+  if (added.length) say('ok', 'Added ' + added.join('; ') + '.');
+  renderAll();
+}
+$('#file').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+let dragN = 0;
+addEventListener('dragenter', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragN++; document.body.classList.add('drag'); } });
+addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; document.body.classList.remove('drag'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragN = 0; document.body.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+
+// ---------- context for a bill ----------
+function prevOf(key) { const pk = Object.keys(S.bills).sort().filter(k => k < key).pop(); return pk ? S.bills[pk] : null; }
+function ctxFor(key) {
+  const raw = S.bills[key], prevRaw = prevOf(key);
+  const split = computeSplit(raw, S.settings, prevRaw);
+  const prevSplit = prevRaw ? computeSplit(prevRaw, S.settings, prevOf(prevRaw.key)) : null;
+  return { raw, bill: expand(raw), split, prevRaw, prev: prevRaw ? expand(prevRaw) : null, prevSplit, d: prevSplit ? deltas(split, prevSplit) : null, heads: headsUp(raw, S.settings, prevRaw) };
+}
+const grpTotals = bill => {
+  const m = new Map();
+  for (const it of bill.items) { const g = groupOf(it); m.set(g, (m.get(g) || 0) + it.c); }
+  return m;
+};
+
+// ---------- render ----------
+function renderStatus() {
+  const el = $('#status'); let h = '';
+  if (S.busy) h += `<div class="note"><span class="spin"></span><span style="flex:1">${esc(S.busy)}</span></div>`;
+  if (S.msg) h += `<div class="note ${S.msg.kind}" style="margin-top:8px"><span>${esc(S.msg.text)}</span><button id="msgX" aria-label="Dismiss">Close</button></div>`;
+  el.innerHTML = h;
+  const x = $('#msgX'); if (x) x.onclick = () => { S.msg = null; renderStatus(); };
+}
+
+
+function renderHero(x) {
+  const { bill, split, prev } = x;
+  const pos = split.people.filter(P => P.total > 0), sum = pos.reduce((s, P) => s + P.total, 0);
+  let sub = '';
+  if (prev) {
+    const a = grpTotals(bill), b = grpTotals(prev), d = bill.totalDue - prev.totalDue;
+    const parts = [...new Set([...a.keys(), ...b.keys()])].map(g => ({ g, d: (a.get(g) || 0) - (b.get(g) || 0) })).filter(p => p.d).sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 3);
+    sub = d ? `${d > 0 ? 'Up' : 'Down'} ${usd(Math.abs(d))} from ${esc(prev.label)} (${usd(prev.totalDue)})${parts.length ? ': ' + parts.map(p => `${esc(p.g.toLowerCase())} ${usd(p.d, { plus: true })}`).join(', ') : ''}.` : `Same total as ${esc(prev.label)}.`;
+  } else if (bill.lastPaid) {
+    const d = bill.totalDue - bill.lastPaid.c;
+    const ot = grpTotals(bill).get('One-time charges') || 0;
+    sub = `${d ? `${d > 0 ? 'Up' : 'Down'} ${usd(Math.abs(d))} from the last bill (${usd(bill.lastPaid.c)}, paid ${esc(bill.lastPaid.on)})` : 'Same as the last bill'}.${ot ? ` This bill has ${usd(ot)} in one-time charges.` : ''} Add the previous bill to see who each change belongs to.`;
+  }
+  const plan = bill.items.find(i => norm2(i.sec) === 'PLANS' && i.owner === 'Account' && i.c > 0);
+  const unassigned = split.people.filter(P => P.name.startsWith('Unassigned') && P.total).length;
+  $('#hero').innerHTML = `
+    <div class="kicker"><select id="billSel" aria-label="Choose a bill">${keys().map(k => `<option value="${esc(k)}"${k === S.sel ? ' selected' : ''}>${esc(S.bills[k].label)} bill</option>`).join('')}</select><button class="trash${S.armed === bill.key ? ' armed' : ''}" id="delBill" aria-label="Delete the ${esc(bill.label)} bill">${TRASH}${S.armed === bill.key ? '<span>Tap again to delete</span>' : ''}</button><span>${esc(bill.period)}${bill.due ? ` · due ${esc(bill.due.replace(/, \d{4}$/, ''))}` : ''}</span></div>
+    <h1><span class="num">${usd(split.target)}</span> split ${split.people.filter(P => P.total).length} ways</h1>
+    ${split.pre ? `<p class="sub"><b>T-Mobile’s total due is ${usd(bill.totalDue)}.</b> ${usd(split.pre)} of credits were applied before ${esc(S.settings.collector || 'the account holder')}’s ${esc(fmtDate(bill.bf.payDate))} payment, so that payment was already lower. They’re passed on here, leaving ${usd(split.target)} to split. <a href="#creditsBand">See the credits</a></p>` : ''}
+    ${sub ? `<p class="sub">${sub}</p>` : ''}
+    <div class="metro" role="img" aria-label="Share of the bill by person">${pos.map(P => `<div class="seg" style="flex:${P.total} 1 0;background:${colorOf(P.name)}" title="${esc(P.name)} ${usd(P.total)}"></div>`).join('')}</div>
+    <ul class="owes">${split.people.filter(P => P.total).map(P => { const dd = x.d && x.d.get(P.name); return `<li><a href="#card-${split.people.indexOf(P)}" style="--c:${colorOf(P.name)}"><span class="stn"></span><b>${esc(P.name.startsWith('Unassigned · ') ? P.name.slice(13) : P.name)}</b><span class="num">${usd(P.total)}</span>${dd && !dd.isNew && dd.d ? `<small class="${dd.d > 0 ? 'up' : 'down'}">${usd(dd.d, { plus: true })}</small>` : ''}</a></li>`; }).join('')}</ul>
+    <div class="chips">
+      <span class="chip ${split.balanced ? 'good' : 'bad'}">${split.balanced ? (split.pre ? `✓ Every cent assigned — adds up to ${usd(split.target)}` : '✓ Every cent assigned — adds up to the bill') : `✗ Shares add to ${usd(split.sum)}, expected ${usd(split.target)}`}</span>
+      ${plan ? `<span class="chip">Plan ${usd(plan.c)} ÷ ${split.planCount} ${split.unit} = ${each(plan.c, split.planCount)}</span>` : ''}
+      ${unassigned ? `<a class="chip bad" href="#lines" style="color:inherit">${unassigned} line${unassigned > 1 ? 's' : ''} not named yet — name them in People &amp; lines</a>` : ''}
+      ${(bill.warnings || []).map(w => `<span class="chip bad">${esc(w)}</span>`).join('')}
+    </div>
+    <div class="acts"><button class="btn" id="copyAll"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 11V3h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Copy summary for the family</button><a class="btn" href="#review">Check every charge</a>${pdfId(bill) ? `<a class="btn" href="${BLOB}${pdfId(bill)}" target="_blank" rel="noopener">View bill PDF</a>${S.downloads ? '<button class="btn" id="dlPdf">Download PDF</button>' : ''}` : (S.assets ? '<span class="mute nopdf">No PDF kept for this bill yet. Add its PDF again to keep a copy.</span>' : '')}</div>`;
+  $('#delBill').onclick = () => armDelete(bill.key);
+  const dl = $('#dlPdf'); if (dl) dl.onclick = () => downloadPdf(bill);
+  $('#copyAll').onclick = () => copy(summaryText(x));
+  }
+const norm2 = s => String(s).toUpperCase().replace(/[^A-Z]/g, '');
+
+function rowHow(r, P) {
+  const bits = [];
+  if (r.owner === 'Account' || P.lines.length > 1 || !P.lines.includes(r.owner)) bits.push(r.share ? `${r.share} · ${r.how}` : r.how);
+  if (r.detail) bits.push(r.detail);
+  return bits.join(' · ');
+}
+
+function renderCards(x) {
+  const { split, d, prev } = x;
+  x.flows = flows(split, S.settings);
+  $('#cards').innerHTML = split.people.map((P, pi) => {
+    const c = colorOf(P.name), dd = d && d.get(P.name);
+    const g = new Map(); for (const r of P.rows) g.set(r.grp, (g.get(r.grp) || 0) + r.c);
+    const groups = [...g.entries()].filter(([, v]) => v).sort((a, b) => GROUP_ORDER.indexOf(a[0]) - GROUP_ORDER.indexOf(b[0]));
+    const rows = [...P.rows].filter(r => r.c).sort((a, b) => GROUP_ORDER.indexOf(a.grp) - GROUP_ORDER.indexOf(b.grp));
+    return `<article class="card" id="card-${pi}" style="--c:${c}">
+      <div class="hd"><h3>${esc(P.name)}</h3><span class="tags">${P.lines.map(l => esc(shortPhone(l))).join(' · ') || 'no line'}</span></div>
+      <div class="amt"><span class="num">${usd(P.total)}</span>${dd ? `<small>${dd.isNew ? '<span class="mute">new this month</span>' : delta(dd.d)} <span class="mute">vs ${esc(prev.label)}</span></small>` : ''}</div>
+      ${(() => { const f = x.flows.find(z => z.from === P.name); return f ? `<div class="via mute">Pays ${esc(f.to)}${f.kids.length ? ` <b class="num">${usd(f.due)}</b> as a super balance, with ${f.kids.map(k => `${esc(k.name)} ${usd(k.amt)}`).join(' + ')}` : ''}</div>` : (P.name === S.settings.collector ? '<div class="via mute">Pays T-Mobile the whole bill</div>' : ''); })()}
+      <ul class="grp">${groups.map(([k, v]) => `<li><span>${esc(k)}</span><b class="num">${usd(v)}</b></li>`).join('')}</ul>
+      ${dd && dd.drivers.length ? `<div class="chg"><b>What changed</b><ul>${dd.drivers.slice(0, 6).map(v => `<li>${v.state === 'new' ? 'New: ' : v.state === 'gone' ? 'Ended: ' : ''}${esc(shortDesc(v.desc))}${v.owner !== 'Account' && P.lines.length > 1 ? ` (${esc(shortPhone(v.owner))})` : ''} <b class="num ${v.d > 0 ? 'up' : 'down'}">${usd(v.d, { plus: true })}</b></li>`).join('')}</ul></div>` : ''}
+      <details id="math-${pi}"><summary>Show the math</summary><ol class="math">${rows.map(r => `<li><div class="r1"><span>${esc(shortDesc(r.desc))}</span><span class="num">${usd(r.c)}</span></div><div class="r2">${esc(rowHow(r, P))}</div></li>`).join('')}</ol></details>
+      <div class="foot"><button class="btn small" data-copy="${esc(P.name)}">Copy ${esc(P.name.startsWith('Unassigned') ? 'breakdown' : P.name + '’s breakdown')}</button></div>
+    </article>`;
+  }).join('');
+  for (const b of document.querySelectorAll('[data-copy]')) b.onclick = () => copy(personText(x, b.dataset.copy));
+}
+
+function renderHeads(x) {
+  $('#headsBand').hidden = !x.heads.length;
+  $('#heads').innerHTML = x.heads.map(h => `<li><b>${esc(h.who)}</b>${esc(h.text)}</li>`).join('');
+}
+
+function ruleValue(r) { return r.t === 'one' ? 'one:' + r.who : r.t === 'line' ? 'line:' + r.line : r.t === 'lines' && r.auto ? 'auto' : r.t; }
+function parseRule(v, it, bill, def) {
+  if (v === 'auto') return def;
+  if (v.startsWith('line:')) return { t: 'line', line: v.slice(5) };
+  if (v.startsWith('one:')) return { t: 'one', who: v.slice(4) };
+  if (v === 'some') { const cur = (bill.overrides || {})[it.id]; return { t: 'some', who: cur && cur.t === 'some' ? cur.who : [] }; }
+  return { t: v };
+}
+const sameRule = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// "Who pays" choices for one item (used by Every charge and by Credits & adjustments)
+function ruleOpts(it, bill, def, cur, names) {
+  const nm = id => personOf(id, S.settings).replace(/^Unassigned · .*/, 'not named');
+  const opts = [];
+  if (it.owner !== 'Account') opts.push(['owner', `${it.c < 0 ? 'The line it’s on' : 'Line owner'} (${nm(it.owner)})`]);
+  if (it.kind === 'tax') opts.push(['follow', 'Same as the charge it’s on']);
+  if (def.t === 'lines' && def.auto) opts.push(['auto', `${def.basis === 'priority' ? 'Your Kickback order' : 'The line that earned it'} (${def.lines.map(shortPhone).join(', ')})`]);
+  opts.push(['plan', 'Everyone, like the plan'], ['people', 'Everyone, equally per person'], ['some', 'Chosen people…']);
+  // a credit can be for a line that's already cancelled (e.g. a refund for it), so those are offered too
+  if (it.c < 0) for (const l of bill.lines.filter(l => l.id !== it.owner && (!l.removed || it.bfCredit) && (S.settings.names || {})[l.id])) opts.push(['line:' + l.id, `Line ${shortPhone(l.id)} (${nm(l.id)})${l.removed ? ', cancelled' : ''}`]);
+  for (const n of names) opts.push(['one:' + n, n + ' only']);
+  const v = ruleValue(cur);
+  if (!opts.some(o => o[0] === v)) opts.push([v, cur.t === 'one' ? cur.who + ' only' : cur.t === 'line' ? 'Line ' + shortPhone(cur.line) : ruleText(cur)]);
+  return { opts, v };
+}
+
+function renderReview(x) {
+  const { bill, split, raw } = x;
+  const rctx = { bill, prev: x.prevRaw };
+  const names = split.people.map(P => P.name).filter(n => !n.startsWith('Unassigned'));
+  const items = bill.items.filter(i => i.c);
+  const shares = new Map(); for (const P of split.people) for (const r of P.rows) { if (!shares.has(r.id)) shares.set(r.id, []); if (r.c) shares.get(r.id).push(`${P.name.replace(/^Unassigned · /, '')} ${usd(r.c)}`); }
+  const rowsH = items.map(it => {
+    const def = defaultRule(it, S.settings, rctx), ov = (bill.overrides || {})[it.id], cur = ov || def;
+    const saved = it.owner === 'Account' && (S.settings.itemRules || {})[normDesc(it.desc)];
+    const { opts, v } = ruleOpts(it, bill, def, cur, names);
+    const sid = it.id.replace(/[^A-Za-z0-9-]/g, '');
+    const some = cur.t === 'some' ? `<div class="who">${names.map((n, k) => `<label><input type="checkbox" id="some-${sid}-${k}" data-some="${esc(it.id)}" value="${esc(n)}"${(cur.who || []).includes(n) ? ' checked' : ''}>${esc(n)}</label>`).join('')}</div>` : '';
+    const extra = [];
+    if (ov) extra.push(`<button class="linkbtn" data-reset="${esc(it.id)}">Reset to default</button>`);
+    if (it.owner === 'Account' && it.kind !== 'tax' && !it.bfCredit && (ov || saved)) extra.push(`<label class="chk"><input type="checkbox" id="every-${sid}" data-every="${esc(it.id)}"${saved && !ov ? ' checked' : ''}>every month</label>`);
+    return `<tr class="${ov ? 'ov' : ''}"><td>${esc(ownerTag(it.owner))}${it.owner !== 'Account' ? `<div class="d"> · ${esc(personOf(it.owner, S.settings))}</div>` : ''}</td>
+      <td><b>${esc(shortDesc(it.desc))}</b><div class="d">${esc(groupOf(it))}${itemDetail(it) ? ' · ' + esc(itemDetail(it)) : ''}</div></td>
+      <td class="r num"><b>${usd(it.c)}</b></td>
+      <td><select id="rule-${sid}" data-rule="${esc(it.id)}" aria-label="Who pays ${esc(shortDesc(it.desc))}">${opts.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${some}
+        <div class="d" style="margin-top:6px">${esc((shares.get(it.id) || []).join(' · '))}</div>${extra.length ? `<div class="ovl">${extra.join('')}</div>` : ''}</td></tr>`;
+  }).join('');
+  $('#reviewBody').innerHTML = `<table class="tbl"><thead><tr><th>Line</th><th>Charge</th><th class="r">Amount</th><th style="width:34%">Who pays</th></tr></thead><tbody>${rowsH}
+    <tr class="sum"><td></td><td>Total of all charges</td><td class="r num">${usd(items.reduce((s, i) => s + i.c, 0))}</td><td>${split.balanced ? '✓ matches the bill' : '✗ check the bill'}</td></tr></tbody></table>`;
+  // display uses the expanded bill; choices are saved on the stored bill
+  const find = id => bill.items.find(i => i.id === id);
+  raw.overrides = raw.overrides || {};
+  for (const s of document.querySelectorAll('[data-rule]')) s.onchange = () => {
+    const it = find(s.dataset.rule);
+    let r = parseRule(s.value, it, raw, defaultRule(it, S.settings, rctx));
+    if (r.t === 'some' && !r.who.length) r.who = names.slice();
+    setOverride(raw, it, r, rctx);
+  };
+  for (const c of document.querySelectorAll('[data-some]')) c.onchange = () => {
+    const it = find(c.dataset.some);
+    const who = [...document.querySelectorAll(`[data-some="${CSS.escape(it.id)}"]`)].filter(e => e.checked).map(e => e.value);
+    setOverride(raw, it, { t: 'some', who }, rctx);
+  };
+  for (const b of document.querySelectorAll('[data-reset]')) b.onclick = () => { delete raw.overrides[b.dataset.reset]; saveBill(raw); renderAll(); };
+  for (const c of document.querySelectorAll('[data-every]')) c.onchange = () => {
+    const it = find(c.dataset.every), k = normDesc(it.desc);
+    S.settings.itemRules = { ...(S.settings.itemRules || {}) };
+    if (c.checked) { const r = raw.overrides[it.id] || defaultRule(it, S.settings, rctx); S.settings.itemRules[k] = r; delete raw.overrides[it.id]; saveBill(raw); }
+    else { const r = S.settings.itemRules[k]; delete S.settings.itemRules[k]; if (r && !sameRule(r, defaultRule(it, S.settings, rctx))) { raw.overrides[it.id] = r; saveBill(raw); } }
+    saveSettings(); renderAll();
+  };
+}
+function setOverride(raw, it, r, rctx) {
+  raw.overrides = raw.overrides || {};
+  const def = defaultRule(it, S.settings, rctx);
+  if (sameRule(r, def)) delete raw.overrides[it.id]; else raw.overrides[it.id] = r;
+  saveBill(raw); renderAll();
+}
+
+function renderLines(x) {
+  const { bill, split } = x;
+  const known = [...new Set([...(S.settings.order || []), ...Object.values(S.settings.names || {}).filter(Boolean)])];
+  $('#nameList').innerHTML = known.map(n => `<option value="${esc(n)}"></option>`).join('');
+  const dis = S.loading && S.dbState !== 'off' ? ' disabled' : '';
+  $('#linesBody').innerHTML = `<div class="lgrid">${bill.lines.map(l => {
+    const nm = (S.settings.names || {})[l.id] || '';
+    return `<div class="lrow" style="--c:${colorOf(personOf(l.id, S.settings))}"><span class="dot" id="dot-${l.id}"></span>
+      <span class="ph num">${esc(fmtPhone(l.id))}<span class="st">${esc(l.type)}${l.removed ? ' · removed' : ''} · this bill ${usd(l.total)}${bill.usage && bill.usage[l.id] != null ? ` · ${bill.usage[l.id]} GB data` : ''}</span></span>
+      <input type="text" id="name-${l.id}" data-name="${l.id}" value="${esc(nm)}" placeholder="Who has this line?" list="nameList" autocomplete="off" enterkeyhint="done"${dis}>
+      <span class="ps ${planStatus(l, bill).yes ? 'y' : 'n'}">${planStatus(l, bill).yes ? '✓' : '—'} ${esc(planStatus(l, bill).text)}</span></div>`;
+  }).join('')}</div>${S.loading && S.dbState !== 'off' ? '<p class="mute">Loading saved names…</p>' : ''}`;
+  for (const i of document.querySelectorAll('[data-name]')) {
+    i.onchange = () => {
+      const id = i.dataset.name, v = i.value.trim();
+      S.settings.names = { ...(S.settings.names || {}) };
+      if (v) S.settings.names[id] = v; else delete S.settings.names[id];
+      const o = [...(S.settings.order || [])]; if (v && !o.includes(v)) o.push(v); S.settings.order = o;
+      saveSettings(); renderAll();
+      const dot = document.getElementById('dot-' + id); if (dot) dot.parentElement.style.setProperty('--c', colorOf(personOf(id, S.settings)));
+    };
+    i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
+  }
+  const ir = Object.entries(S.settings.itemRules || {});
+  const allLines = [...new Set([...Object.values(S.bills).flatMap(b => b.lines.map(l => l.id)), ...Object.keys(S.settings.names || {})])].sort();
+  $('#rulesBody').innerHTML = `
+    <fieldset><legend>Split the plan</legend>
+      <label><input type="radio" name="pm" value="line"${S.settings.planMode !== 'person' ? ' checked' : ''}${dis}><span><b>Per line</b><br><span class="mute">Each line pays one share; two lines, two shares.</span></span></label>
+      <label><input type="radio" name="pm" value="person"${S.settings.planMode === 'person' ? ' checked' : ''}${dis}><span><b>Per person</b><br><span class="mute">Everyone pays one share, however many lines.</span></span></label></fieldset>
+    <fieldset><legend>Account-level credits</legend>
+      <label><input type="radio" name="cm" value="plan"${S.settings.creditMode !== 'person' ? ' checked' : ''}${dis}><span><b>Shared like the plan</b><br><span class="mute">A billing credit lowers everyone’s plan share the same way.</span></span></label>
+      <label><input type="radio" name="cm" value="person"${S.settings.creditMode === 'person' ? ' checked' : ''}${dis}><span><b>Equally per person</b><br><span class="mute">Each person gets the same amount back.</span></span></label>
+      <span class="mute" style="font-size:14px">Give a credit to one person in Every charge.</span></fieldset>
+    <fieldset><legend>Kickback order</legend>
+      <span class="mute" style="font-size:14px">One $10 Kickback goes to the 1st line, two go to the 1st and 2nd. Any more go to other lines that used 2 GB or less. A line that’s removed on that bill is skipped.</span>
+      ${[0, 1].map(k => `<label style="display:grid;grid-template-columns:5em 1fr;align-items:center;gap:8px"><b>${k ? '2nd' : '1st'}</b><select class="kbsel" id="kb-${k}" data-kb="${k}"${dis} style="min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:0 8px;font-size:16px"><option value="">— none —</option>${allLines.map(id => `<option value="${id}"${(S.settings.kickbackPriority || [])[k] === id ? ' selected' : ''}>${esc(fmtPhone(id))} · ${esc(personOf(id, S.settings).replace(/^Unassigned · .*/, 'not named'))}</option>`).join('')}</select></label>`).join('')}</fieldset>
+    <fieldset><legend>Rules kept every month</legend>${ir.length ? ir.map(([k, r]) => `<div class="ovl" style="font-size:15px"><span><b>${esc(k)}</b> → ${esc(ruleText(r))}${r.who ? ': ' + esc([].concat(r.who).join(', ')) : ''}</span><button class="linkbtn" data-drop="${esc(k)}">Remove</button></div>`).join('') : '<span class="mute">None yet. Tick “every month” on a shared charge to add one.</span>'}</fieldset>`;
+  for (const sel of document.querySelectorAll('[data-kb]')) sel.onchange = () => {
+    const p = [...(S.settings.kickbackPriority || [])];
+    p[+sel.dataset.kb] = sel.value;
+    S.settings.kickbackPriority = [...new Set(p.filter(Boolean))];
+    saveSettings(); renderAll();
+  };
+  for (const r of document.querySelectorAll('input[name=pm]')) r.onchange = () => { S.settings.planMode = r.value; saveSettings(); renderAll(); };
+  for (const r of document.querySelectorAll('input[name=cm]')) r.onchange = () => { S.settings.creditMode = r.value; saveSettings(); renderAll(); };
+  for (const b of document.querySelectorAll('[data-drop]')) b.onclick = () => { S.settings.itemRules = { ...S.settings.itemRules }; delete S.settings.itemRules[b.dataset.drop]; saveSettings(); renderAll(); };
+}
+
+function renderHistory() {
+  const ks = keys().slice(0, 12);
+  const sp = ks.map(k => ({ k, b: S.bills[k], s: computeSplit(S.bills[k], S.settings, prevOf(k)) }));
+  const names = [...new Set(sp.flatMap(z => z.s.people.filter(P => P.total).map(P => P.name)))];
+  $('#histLead').textContent = ks.length < 2 ? 'Add earlier bills (several at once is fine) to see how each person’s share moves from month to month.' : 'Each person’s share by bill, with the change from the bill before it, using today’s names and rules.';
+  const cell = (cur, i, get) => { const v = get(sp[i]), p = sp[i + 1] ? get(sp[i + 1]) : null; return `<td class="num">${v == null ? '—' : usd(v)}${p != null && v != null && v !== p ? `<small class="${v > p ? 'up' : 'down'}">${usd(v - p, { plus: true })}</small>` : ''}</td>`; };
+  $('#histBody').innerHTML = `<table class="htbl"><thead><tr><th>Person</th>${sp.map(z => `<th>${esc(z.b.label)}</th>`).join('')}</tr></thead><tbody>
+    <tr class="tot"><td>T-Mobile total due</td>${sp.map((z, i) => cell(z, i, y => y.b.totalDue)).join('')}</tr>
+    ${names.map(n => `<tr><td><span class="sw" style="--c:${colorOf(n)}"></span>${esc(n)}</td>${sp.map((z, i) => cell(z, i, y => { const P = y.s.people.find(Q => Q.name === n); return P ? P.total : null; })).join('')}</tr>`).join('')}
+  </tbody></table>`;
+  $('#savedList').innerHTML = keys().map(k => { const b = S.bills[k], id = pdfId(b); return `<li><span><b>${esc(b.label)}</b> ${usd(b.totalDue)}</span><button class="btn small" data-view="${esc(k)}">Open</button>${id ? `<a class="btn small" href="${BLOB}${id}" target="_blank" rel="noopener">PDF</a>` : ''}<button class="trash${S.armed === k ? ' armed' : ''}" data-del="${esc(k)}" aria-label="Delete the ${esc(b.label)} bill">${TRASH}${S.armed === k ? '<span>Tap again</span>' : ''}</button></li>`; }).join('');
+  for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { S.sel = b.dataset.view; renderAll(); scrollTo({ top: 0 }); };
+  for (const b of document.querySelectorAll('[data-del]')) b.onclick = () => armDelete(b.dataset.del);
+}
+
+function renderAll() {
+  const keep = document.activeElement && document.activeElement.id;
+  if (S.sel && !S.bills[S.sel]) S.sel = keys()[0] || null;
+  if (!S.sel) S.sel = keys()[0] || null;
+  renderStatus();
+  const has = !!S.sel;
+  $('#empty').hidden = has; $('#bill').hidden = !has;
+  if (has) {
+    const x = ctxFor(S.sel);
+    const open = [...document.querySelectorAll('#cards details[open], #ledgers details[open]')].map(d => d.id);
+    renderHero(x); renderCards(x); open.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; });
+    renderNotes(x); renderPay(x); renderCredits(); open.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }); renderHeads(x); renderReview(x);
+    if (!$('#lines').contains(document.activeElement) || !document.activeElement.matches('input[type=text]')) renderLines(x);
+    renderHistory();
+  }
+  $('#storeNote').textContent = S.dbState === 'on' ? window.BILL_STORE_NOTE || 'Bills, names, rules and the bill PDFs are saved with this page in your Claude account, so they’re there on your phone and computer. Anyone you share the page with can see the split and open the PDFs, which show the full account number and service address.' : S.dbState === 'off' ? 'Saved in this browser only. Open the page from Claude while signed in to keep bills across devices.' : '';
+  if (keep) { const el = document.getElementById(keep); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); }
+}
+
+// ---------- notes ----------
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${MONTHS[+m[2]]} ${+m[3]}, ${m[1]}` : ''; };
+function renderNotes(x) {
+  const all = Object.values(S.notes || {}).filter(n => n && n.text);
+  const mine = all.filter(n => n.bill === x.bill.key).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const li = (n, old) => `<li class="${old ? 'old' : ''}"><div><small>${esc(fmtDate(n.date))}${old ? ` · ${esc((S.bills[n.bill] || {}).label || n.bill)} bill` : ''}</small><div class="t">${esc(n.text)}</div></div><button class="trash${S.armed === n.id ? ' armed' : ''}" data-delnote="${esc(n.id)}" aria-label="Delete note">${TRASH}${S.armed === n.id ? '<span>Tap again</span>' : ''}</button></li>`;
+  $('#notesList').innerHTML = mine.length ? mine.map(n => li(n, false)).join('') : '<li class="old"><span class="mute">No notes on this bill yet.</span></li>';
+  const old = all.filter(n => n.bill < x.bill.key).sort((a, b) => b.bill.localeCompare(a.bill) || String(b.at).localeCompare(String(a.at))).slice(0, 12);
+  $('#oldNotes').hidden = !old.length;
+  $('#oldNotesList').innerHTML = old.map(n => li(n, true)).join('');
+  for (const b of document.querySelectorAll('[data-delnote]')) b.onclick = () => {
+    const id = b.dataset.delnote;
+    if (S.armed === id) { S.armed = null; delete S.notes[id]; lsSave(); dbSet('notes/' + id, null); renderAll(); return; }
+    S.armed = id; renderAll(); setTimeout(() => { if (S.armed === id) { S.armed = null; renderAll(); } }, 4000);
+  };
+}
+$('#noteForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('#noteText').value.trim();
+  if (!t || !S.sel) return;
+  const n = { id: newId('n'), bill: S.sel, text: t.slice(0, 4000), date: todayStr(), at: new Date().toISOString() };
+  S.notes[n.id] = n; lsSave(); dbSet('notes/' + n.id, n);
+  $('#noteText').value = ''; renderAll();
+});
+
+// ---------- who pays whom, balances, payments ----------
+// households that actually have a line on a saved bill (or are named in the pay setup)
+const households = () => {
+  const set = new Set([S.settings.collector, ...Object.keys(S.settings.payTo || {}), ...Object.values(S.settings.payTo || {})]);
+  for (const k of keys()) for (const l of S.bills[k].lines) if (!l.removed || l.total) { const n = (S.settings.names || {})[l.id]; if (n && n.trim()) set.add(n.trim()); }
+  return [...set].filter(n => n && n.trim()).sort((a, b) => a.localeCompare(b));
+};
+const startKey = () => S.settings.ledgerStart && S.bills[S.settings.ledgerStart] ? S.settings.ledgerStart : (S.settings.ledgerStart || keys().slice(-1)[0] || '');
+function renderPay(x) {
+  const col = S.settings.collector;
+  const fl = flows(x.split, S.settings);
+  $('#payLead').textContent = col
+    ? `${col} pay T-Mobile the whole ${usd(x.bill.totalDue)}. Everyone else pays them, or pays the household they’re grouped with, which passes it on as one “super balance”.`
+    : 'Choose who pays T-Mobile below (Mom’s household), and who pays through whom.';
+  const colP = x.split.people.find(P => P.name === col);
+  $('#flows').innerHTML = fl.filter(f => f.due || f.kids.length).map(f => `<div class="flow"><span class="who"><span class="stn" style="display:inline-block;width:14px;height:14px;border-radius:50%;border:4px solid ${colorOf(f.from)}"></span>${esc(f.from)} <span class="arrow">pays</span> ${esc(f.to)}${f.kids.length ? ' <span class="tag">super balance</span>' : ''}</span><span class="amt num">${usd(f.due)}</span>${f.kids.length ? `<span class="d">${usd(f.own)} own share + ${f.kids.map(k => `${esc(k.name)} ${usd(k.amt)}`).join(' + ')}</span>` : ''}</div>`).join('')
+    + (col ? `<div class="flow"><span class="who"><span class="stn" style="display:inline-block;width:14px;height:14px;border-radius:50%;border:4px solid ${colorOf(col)}"></span>${esc(col)} <span class="arrow">pay</span> T-Mobile</span><span class="amt num">${usd(x.bill.totalDue)}</span><span class="d">Their own share is ${usd(colP ? colP.total : 0)}; the rest comes from everyone above${x.split.pre ? `, plus ${usd(x.split.pre)} of credits that already lowered their last payment` : ''}.</span></div>` : '');
+
+  // balances from the start bill on
+  const sk = startKey();
+  const rows = keys().sort().map(k => ({ key: k, label: S.bills[k].label, date: billDate(S.bills[k]), split: computeSplit(S.bills[k], S.settings, prevOf(k)) }));
+  const L = col ? ledgers(rows, Object.values(S.payments || {}), S.settings) : [];
+  $('#balLead').textContent = col ? `Each balance counts bills from its starting bill on (change it on the card), against the payments recorded here. A bill counts on its due date. A positive balance is still owed; a negative one means they’ve paid ahead.` : '';
+  $('#ledgers').innerHTML = L.map((l, i) => {
+    const bal = l.balance;
+    return `<article class="lcard" style="--c:${colorOf(l.from)}">
+      <div class="lh">${esc(l.from)} <span class="mute">→</span> ${esc(l.to)}</div>
+      <div class="lb num ${bal > 0 ? '' : 'down'}">${bal ? usd(Math.abs(bal)) : '$0.00'} <small class="${bal > 0 ? 'up' : 'down'}">${bal > 0 ? 'owed' : bal < 0 ? 'paid ahead' : 'settled'}</small></div>
+      <div class="ls">Billed ${usd(l.billed)} · paid ${usd(l.paid)}${l.lastPay ? ` · last paid ${usd(-l.lastPay.amt)} on ${esc(fmtDate(l.lastPay.date))}` : ' · no payments recorded yet'}</div>
+      <label class="ls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Counting from <select data-lstart="${i}" style="font:inherit;font-size:16px;min-height:36px;border:2px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px">${keys().slice().sort().map(k => `<option value="${esc(k)}"${k === (l.start || sk) ? ' selected' : ''}>${esc(S.bills[k].label)} bill</option>`).join('')}</select></label>
+      <div><button class="btn small" data-pay="${i}">Record payment</button></div>
+      <details id="led-${i}"><summary>History</summary><table class="ltbl"><tbody>${[...l.entries].reverse().map(e => `<tr><td><b>${esc(e.what)}</b><span class="sub">${esc(fmtDate(e.date))}${e.detail ? ' · ' + esc(e.detail) : ''}</span></td><td class="r num"><span class="${e.amt < 0 ? 'down' : ''}">${usd(e.amt, { plus: true })}</span><span class="sub">balance ${usd(e.bal)}</span></td><td style="width:44px">${e.id ? `<button class="trash${S.armed === e.id ? ' armed' : ''}" data-delpay="${esc(e.id)}" aria-label="Delete this entry">${TRASH}${S.armed === e.id ? '<span>Tap again</span>' : ''}</button>` : ''}</td></tr>`).join('')}</tbody></table></details>
+    </article>`;
+  }).join('') || (col ? '<p class="mute">Nothing to track yet.</p>' : '');
+  for (const sel of document.querySelectorAll('[data-lstart]')) sel.onchange = () => {
+    const l = L[+sel.dataset.lstart], m = { ...(S.settings.ledgerStarts || {}) };
+    if (sel.value === (S.settings.ledgerStart || sk)) delete m[l.key]; else m[l.key] = sel.value;
+    S.settings.ledgerStarts = m; saveSettings(); renderAll();
+  };
+  for (const b of document.querySelectorAll('[data-pay]')) b.onclick = () => {
+    const l = L[+b.dataset.pay];
+    fillPayForm(); $('#pFrom').value = l.from; $('#pTo').value = l.to; $('#pKind').value = 'payment';
+    $('#pAmt').value = l.balance > 0 ? (l.balance / 100).toFixed(2) : '';
+    $('#payForm').open = true; $('#payForm').scrollIntoView({ block: 'nearest' }); $('#pAmt').focus();
+  };
+  for (const b of document.querySelectorAll('[data-delpay]')) b.onclick = () => {
+    const id = b.dataset.delpay;
+    if (S.armed === id) { S.armed = null; delete S.payments[id]; lsSave(); dbSet('payments/' + id, null); say('ok', 'Entry deleted.'); renderAll(); return; }
+    S.armed = id; renderAll(); setTimeout(() => { if (S.armed === id) { S.armed = null; renderAll(); } }, 4000);
+  };
+  if (!$('#payForm').contains(document.activeElement)) fillPayForm();
+
+  // setup
+  if ($('#paySetup').contains(document.activeElement)) return;
+  const hh = households(), dis = S.loading && S.dbState !== 'off' ? ' disabled' : '';
+  const opt = (v, sel, label) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(label || v)}</option>`;
+  $('#paySetup').innerHTML = `<h3>Set up who pays whom</h3>
+    <label>Pays T-Mobile (Mom’s household)<select id="setCol"${dis}>${opt('', col, '— choose —')}${hh.map(h => opt(h, col)).join('')}</select></label>
+    ${hh.filter(h => h !== col).map((h, i) => `<label>${esc(h)} pays<select data-payto="${esc(h)}" id="payto-${i}"${dis}>${opt('', (S.settings.payTo || {})[h] || '', col ? `${col} (directly)` : 'Mom’s household')}${hh.filter(o => o !== h && o !== col).map(o => opt(o, (S.settings.payTo || {})[h], `${o} (who passes it on)`)).join('')}</select></label>`).join('')}
+    <label>Balances start with (unless a card says otherwise)<select id="setStart"${dis}>${keys().slice().sort().map(k => opt(k, sk, S.bills[k].label + ' bill')).join('')}</select></label>`;
+  $('#setCol').onchange = e => { S.settings.collector = e.target.value; saveSettings(); renderAll(); };
+  $('#setStart').onchange = e => { S.settings.ledgerStart = e.target.value; saveSettings(); renderAll(); };
+  for (const sel of document.querySelectorAll('[data-payto]')) sel.onchange = () => {
+    const p = { ...(S.settings.payTo || {}) };
+    if (sel.value) p[sel.dataset.payto] = sel.value; else delete p[sel.dataset.payto];
+    S.settings.payTo = p; saveSettings(); renderAll();
+  };
+}
+function fillPayForm() {
+  const hh = households(), f = $('#pFrom').value, t = $('#pTo').value;
+  $('#pFrom').innerHTML = hh.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+  $('#pTo').innerHTML = hh.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+  if (f && hh.includes(f)) $('#pFrom').value = f;
+  $('#pTo').value = t && hh.includes(t) ? t : (S.settings.collector || hh[0] || '');
+  if (!$('#pDate').value) $('#pDate').value = todayStr();
+}
+$('#payF').addEventListener('submit', e => {
+  e.preventDefault();
+  const kind = $('#pKind').value, raw = $('#pAmt').value.replace(/[$,\s]/g, '');
+  const v = Math.round(parseFloat(raw) * 100);
+  const from = $('#pFrom').value, to = $('#pTo').value, date = $('#pDate').value;
+  if (!from || !to || from === to) { say('err', 'Choose two different households.'); return; }
+  if (!date) { say('err', 'Add the date.'); return; }
+  if (!Number.isFinite(v) || !v || (kind === 'payment' && v < 0)) { say('err', kind === 'payment' ? 'Enter the amount paid, like 120.50.' : 'Enter the adjustment, like 25.00 or -25.00.'); return; }
+  const p = { id: newId('p'), date, from, to, c: v, kind, note: $('#pNote').value.trim().slice(0, 200), added: new Date().toISOString() };
+  S.payments[p.id] = p; lsSave(); dbSet('payments/' + p.id, p);
+  $('#pAmt').value = ''; $('#pNote').value = ''; $('#payForm').open = false;
+  say('ok', `Saved ${kind === 'payment' ? 'payment' : 'adjustment'} of ${usd(Math.abs(v))} from ${from} to ${to} on ${fmtDate(date)}.`);
+  renderAll();
+});
+
+// ---------- credits & adjustments ----------
+const BASIS = ['From the bill', 'Inferred', 'Uncertain', 'Confirmed with T-Mobile'];
+function allCredits() {
+  const out = [];
+  for (const k of keys()) {
+    const raw = S.bills[k], prev = prevOf(k), b = expand(raw);
+    const its = b.items.filter(i => i.bfCredit);
+    if (!its.length) continue;
+    const sp = computeSplit(raw, S.settings, prev);
+    for (const it of its) out.push({ k, raw, b, prev, it, shares: sp.people.flatMap(P => P.rows.filter(r => r.id === it.id && r.c).map(r => ({ name: P.name, c: r.c }))) });
+  }
+  return out.sort((a, z) => (z.it.date || '').localeCompare(a.it.date || '') || a.it.id.localeCompare(z.it.id));
+}
+function creditRows() {
+  return allCredits().map(({ k, raw, b, prev, it, shares }) => {
+    const rctx = { bill: b, prev }, def = defaultRule(it, S.settings, rctx), cur = (raw.overrides || {})[it.id] || def;
+    const note = (S.cnotes || {})[it.id] || {};
+    return { k, raw, b, prev, it, shares, rctx, def, cur, note };
+  });
+}
+function renderCredits() {
+  const R = creditRows();
+  $('#creditsBand').hidden = !R.length;
+  if (!R.length) return;
+  const tot = R.reduce((t, r) => t + r.it.c, 0), line = R.filter(r => r.it.owner !== 'Account').reduce((t, r) => t + r.it.c, 0);
+  $('#crSum').innerHTML = `<div><b class="num">${usd(-tot)}</b>${R.length} credits</div><div><b class="num">${usd(-line)}</b>on specific lines</div><div><b class="num">${usd(line - tot)}</b>account-level</div>`;
+  $('#crActs').innerHTML = `${S.downloads ? '<button class="btn" id="crCsv">Download as CSV</button>' : ''}<button class="btn" id="crCopy">Copy as CSV</button>`;
+  const dl = $('#crCsv'); if (dl) dl.onclick = async () => { try { await S.downloads.save({ filename: 'T-Mobile credits.csv', data: creditsCsv() }); } catch (e) { if (!e || e.code !== 'declined') say('err', 'Couldn’t download: ' + (e && e.message || e)); } };
+  $('#crCopy').onclick = () => copy(creditsCsv());
+  if ($('#crList').contains(document.activeElement)) { S.crStale = true; return; } // don't redraw under someone typing; catch up when they leave
+  const names = households().filter(n => !n.startsWith('Unassigned'));
+  $('#crList').innerHTML = R.map(r => {
+    const { it, b, cur, def, note } = r, sid = it.id.replace(/[^A-Za-z0-9-]/g, '');
+    const ov = (r.raw.overrides || {})[it.id];
+    const { opts, v } = ruleOpts(it, b, def, cur, names);
+    const some = cur.t === 'some' ? `<div class="who">${names.map((n, q) => `<label><input type="checkbox" id="crs-${sid}-${q}" data-crsome="${esc(it.id)}" data-bill="${esc(r.k)}" value="${esc(n)}"${(cur.who || []).includes(n) ? ' checked' : ''}>${esc(n)}</label>`).join('')}</div>` : '';
+    return `<li class="${it.owner === 'Account' ? 'acct' : ''}">
+      <div class="h"><b>${esc(it.desc)}</b><span class="amt num">${usd(it.c)}</span></div>
+      <div class="m">${esc(fmtDate(it.date))} · ${it.owner === 'Account' ? 'account-level' : `on ${esc(fmtPhone(it.owner))} (${esc(personOf(it.owner, S.settings))})`} · listed on the <a href="#" data-goto="${esc(r.k)}">${esc(b.label)} bill</a> · ${esc((it.notes || [])[0] || '')}</div>
+      <label>Who gets it<select id="cr-${sid}" data-crrule="${esc(it.id)}" data-bill="${esc(r.k)}">${opts.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${some}
+      <div class="m">${esc(r.shares.map(x => `${x.name} ${usd(x.c)}`).join(' · '))}${ov ? ` · <button class="linkbtn" data-crreset="${esc(it.id)}" data-bill="${esc(r.k)}">Reset to default</button>` : ''}</div>
+      <div class="g"><label>Comment<textarea id="cn-${sid}" data-cnote="${esc(it.id)}" rows="3" placeholder="What was this credit for?">${esc(note.text || '')}</textarea></label>
+      <label>Basis<select id="cb-${sid}" data-cbasis="${esc(it.id)}">${['', ...BASIS].map(o => `<option value="${esc(o)}"${(note.basis || '') === o ? ' selected' : ''}>${esc(o || '—')}</option>`).join('')}</select><span class="ok" id="ok-${sid}">${note.updated ? 'Saved ' + esc(fmtDate(note.updated)) : ''}</span></label></div>
+    </li>`;
+  }).join('');
+  const byId = (id, k) => R.find(r => r.it.id === id && r.k === k);
+  for (const sel of document.querySelectorAll('[data-crrule]')) sel.onchange = () => {
+    const r = byId(sel.dataset.crrule, sel.dataset.bill); if (!r) return;
+    let rule = parseRule(sel.value, r.it, r.raw, r.def);
+    if (rule.t === 'some' && !rule.who.length) rule.who = names.slice();
+    sel.blur(); setOverride(r.raw, r.it, rule, r.rctx);
+  };
+  for (const c of document.querySelectorAll('[data-crsome]')) c.onchange = () => {
+    const r = byId(c.dataset.crsome, c.dataset.bill); if (!r) return;
+    const who = [...document.querySelectorAll(`[data-crsome="${CSS.escape(r.it.id)}"]`)].filter(e => e.checked).map(e => e.value);
+    c.blur(); setOverride(r.raw, r.it, { t: 'some', who }, r.rctx);
+  };
+  for (const b of document.querySelectorAll('[data-crreset]')) b.onclick = () => { const r = byId(b.dataset.crreset, b.dataset.bill); if (!r) return; delete r.raw.overrides[r.it.id]; saveBill(r.raw); renderAll(); };
+  for (const a of document.querySelectorAll('[data-goto]')) a.onclick = e => { e.preventDefault(); S.sel = a.dataset.goto; renderAll(); scrollTo({ top: 0 }); };
+  const saveNote = id => {
+    const sid = id.replace(/[^A-Za-z0-9-]/g, '');
+    const text = $('#cn-' + sid).value.trim().slice(0, 4000), basis = $('#cb-' + sid).value;
+    const cur = (S.cnotes || {})[id] || {};
+    if ((cur.text || '') === text && (cur.basis || '') === basis) return;
+    const doc = { id, text, basis, updated: todayStr(), at: new Date().toISOString() };
+    S.cnotes[id] = doc; lsSave(); dbSet('creditnotes/' + id, doc);
+    const ok = $('#ok-' + sid); if (ok) ok.textContent = 'Saved';
+  };
+  for (const t of document.querySelectorAll('[data-cnote]')) t.onchange = () => saveNote(t.dataset.cnote);
+  for (const t of document.querySelectorAll('[data-cbasis]')) t.onchange = () => saveNote(t.dataset.cbasis);
+}
+$('#crList').addEventListener('focusout', e => {
+  if (S.crStale && !$('#crList').contains(e.relatedTarget)) { S.crStale = false; setTimeout(renderAll, 0); }
+});
+function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function creditsCsv() {
+  const H = ['Bill', 'Bill period', 'Credit date', 'Amount', 'Applies to', 'Line', 'Line holder', 'Label on bill', 'When applied', 'Who gets it', 'Split', 'Comment', 'Basis'];
+  const rows = creditRows().slice().reverse().map(r => {
+    const { it, b, cur, def, note } = r, names = households();
+    const { opts, v } = ruleOpts(it, b, def, cur, names);
+    return [b.label, b.period, it.date, (it.c / 100).toFixed(2), it.owner === 'Account' ? 'Account-level' : 'Line', it.owner === 'Account' ? '' : fmtPhone(it.owner), it.owner === 'Account' ? '' : personOf(it.owner, S.settings), it.desc, (it.notes || [])[0] || '',
+      (opts.find(o => o[0] === v) || [, ''])[1], r.shares.map(x => `${x.name} ${(x.c / 100).toFixed(2)}`).join('; '), note.text || '', note.basis || ''];
+  });
+  return [H, ...rows].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+}
+
+// ---------- copy text ----------
+function summaryText(x) {
+  const { bill, split, d, prev } = x;
+  const plan = bill.items.find(i => norm2(i.sec) === 'PLANS' && i.owner === 'Account' && i.c > 0);
+  const L = [`T-Mobile bill — ${bill.label} (${bill.period})`, `Total ${usd(bill.totalDue)}${bill.due ? ` · due ${bill.due}` : ''}`];
+  if (split.pre) L.push(`${usd(split.pre)} of credits applied before the last payment are passed on, so ${usd(split.target)} is split`);
+  L.push('');
+  for (const P of split.people.filter(P => P.total)) {
+    const dd = d && d.get(P.name);
+    L.push(`${P.name}: ${usd(P.total)}${dd && !dd.isNew && dd.d ? ` (${usd(dd.d, { plus: true })} vs ${prev.label})` : ''}`);
+  }
+  const fl = flows(split, S.settings);
+  if (S.settings.collector && fl.length) {
+    L.push('', 'Who pays whom:');
+    for (const f of fl.filter(z => z.due)) L.push(`${f.from} → ${f.to}: ${usd(f.due)}${f.kids.length ? ` (super balance: ${usd(f.own)} own + ${f.kids.map(k => `${k.name} ${usd(k.amt)}`).join(' + ')})` : ''}`);
+  }
+  L.push('');
+  if (plan) L.push(`The plan (${usd(plan.c)} after the AutoPay discount, taxes included) is split ${split.unit === 'lines' ? 'per line' : 'per person'}: ${each(plan.c, split.planCount)} each across ${split.planCount} ${split.unit}. Device payments, add-ons, one-time charges and their taxes go to whoever has the line.`);
+  return L.join('\n');
+}
+function personText(x, name) {
+  const { bill, split, d, prev } = x;
+  const P = split.people.find(Q => Q.name === name);
+  if (!P) return '';
+  const L = [`${P.name} — ${bill.label} T-Mobile share: ${usd(P.total)}`];
+  for (const r of P.rows.filter(r => r.c)) L.push(`• ${shortDesc(r.desc)}${r.owner !== 'Account' && P.lines.length > 1 ? ` (${shortPhone(r.owner)})` : ''}: ${usd(r.c)}${r.owner === 'Account' && r.share ? ` — ${r.share}` : ''}`);
+  const dd = d && d.get(P.name);
+  if (dd && !dd.isNew) L.push(`Change vs ${prev.label}: ${dd.d ? usd(dd.d, { plus: true }) : 'none'}${dd.drivers.length ? ' — ' + dd.drivers.slice(0, 4).map(v => `${shortDesc(v.desc)} ${usd(v.d, { plus: true })}`).join(', ') : ''}`);
+  return L.join('\n');
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); say('ok', 'Copied. Paste it into your family chat.'); }
+  catch (e) { $('#copyText').value = text; $('#copyPanel').hidden = false; $('#copyText').focus(); $('#copyText').select(); }
+}
+$('#copyClose').onclick = () => { $('#copyPanel').hidden = true; };
+
+// month picker lives inside the hero, which is redrawn on every render: listen once on the container
+$('#hero').addEventListener('change', e => {
+  if (e.target && e.target.id === 'billSel' && S.bills[e.target.value]) { S.sel = e.target.value; S.armed = null; renderAll(); }
+});
+
+// ---------- backup ----------
+const BK = { file: null, data: null };
+const toB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const okId = id => /^[A-Za-z0-9_-]{1,120}$/.test(String(id || ''));
+function bkSay(html) { $('#bkMsg').innerHTML = html ? `<p>${html}</p>` : ''; }
+async function downloadBackup() {
+  const btn = $('#bkDown'); btn.disabled = true;
+  try {
+    const pdfs = {}; let missing = 0;
+    const list = Object.values(S.bills).filter(b => pdfId(b));
+    for (const [i, b] of list.entries()) {
+      bkSay(`Collecting bill PDFs… ${i + 1} of ${list.length}`);
+      try { const r = await fetch(BLOB + pdfId(b)); if (!r.ok) throw 0; pdfs[pdfId(b)] = toB64(await r.arrayBuffer()); } catch (e) { missing++; }
+    }
+    const data = { format: 'phone-bill-split-backup', version: 1, exported: new Date().toISOString(), settings: S.settings, bills: S.bills, payments: S.payments, notes: S.notes, creditnotes: S.cnotes, pdfs };
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' }), filename = `Phone bill split backup ${todayStr()}.json`;
+    if (S.downloads) await S.downloads.save({ filename, data: blob });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    bkSay(`Backup ready: ${Object.keys(S.bills).length} bills, ${Object.keys(pdfs).length} PDFs, ${Object.keys(S.payments).length} payments and adjustments, ${Object.keys(S.notes).length} notes, ${Object.keys(S.cnotes).length} credit comments.${missing ? ` ${missing} PDF${missing > 1 ? 's' : ''} couldn’t be read and ${missing > 1 ? 'aren’t' : 'isn’t'} included.` : ''}`);
+  } catch (e) {
+    if (!e || e.code !== 'declined') bkSay('Couldn’t make the backup: ' + esc(e && e.message || e));
+    else bkSay('');
+  } finally { btn.disabled = false; }
+}
+async function pickBackup(file) {
+  BK.file = null; BK.data = null;
+  let d = null;
+  try { d = JSON.parse(await file.text()); } catch (e) { }
+  if (!d || d.format !== 'phone-bill-split-backup' || typeof d.bills !== 'object') { bkSay('That file isn’t a backup from this page.'); return; }
+  BK.file = file; BK.data = d;
+  const n = o => Object.keys(o || {}).length;
+  bkSay(`<b>${esc(file.name)}</b> (made ${esc(String(d.exported || '').slice(0, 10))}) has ${n(d.bills)} bills, ${n(d.pdfs)} PDFs, ${n(d.payments)} payments and adjustments, ${n(d.notes)} notes and ${n(d.creditnotes)} credit comments. Restoring adds them to this page and replaces any saved item with the same month or ID. Nothing else is deleted.</p><p class="acts"><button class="btn" id="bkGo">Restore now</button><button class="btn" id="bkCancel">Cancel</button>`);
+}
+async function restoreBackup() {
+  const d = BK.data; if (!d) return;
+  if (!S.db) { bkSay('Restoring needs the saved version of this page (open it while signed in).'); return; }
+  const go = $('#bkGo'); if (go) go.disabled = true;
+  try {
+    const bills = JSON.parse(JSON.stringify(d.bills || {})), pdfs = d.pdfs || {};
+    let up = 0, noPdf = 0, i = 0;
+    const withPdf = Object.values(bills).filter(b => b && b.pdf && b.pdf.id);
+    for (const b of withPdf) {
+      i++;
+      const cur = S.bills[b.key];
+      if (cur && cur.pdf && cur.pdf.id === b.pdf.id) continue;
+      const raw = pdfs[b.pdf.id];
+      if (!raw || !S.assets) { delete b.pdf; noPdf++; continue; }
+      bkSay(`Uploading bill PDFs… ${i} of ${withPdf.length}`);
+      const bytes = fromB64(raw);
+      const r = await S.assets.upload(new File([bytes], b.pdf.name || `${b.key}.pdf`, { type: 'application/pdf' }));
+      b.pdf = { ...b.pdf, id: r.id, bytes: r.sizeBytes || bytes.length };
+      up++;
+    }
+    const jobs = [];
+    if (d.settings && typeof d.settings === 'object') jobs.push(['settings/main', d.settings]);
+    for (const [k, b] of Object.entries(bills)) if (okId(k) && b && b.key === k) jobs.push(['bills/' + k, b]);
+    for (const [coll, src] of [['payments', d.payments], ['notes', d.notes], ['creditnotes', d.creditnotes]])
+      for (const [id, v] of Object.entries(src || {})) if (okId(id) && v && typeof v === 'object') jobs.push([coll + '/' + id, v]);
+    let done = 0;
+    const worker = async () => { while (jobs.length) { const [path, v] = jobs.shift(); await S.db.doc(path).set(JSON.parse(JSON.stringify(v))); done++; bkSay(`Saving… ${done} items`); } };
+    await Promise.all([worker(), worker(), worker()]);
+    if (d.settings) S.settings = { ...defaultSettings(), ...d.settings };
+    for (const [k, b] of Object.entries(bills)) if (okId(k) && b && b.key === k) S.bills[k] = b;
+    Object.assign(S.payments, d.payments || {}); Object.assign(S.notes, d.notes || {}); Object.assign(S.cnotes, d.creditnotes || {});
+    lsSave(); S.sel = keys()[0] || null; BK.data = null; BK.file = null;
+    bkSay(`Restored ${done} items${up ? ` and ${up} bill PDF${up > 1 ? 's' : ''}` : ''}.${noPdf ? ` ${noPdf} bill${noPdf > 1 ? 's' : ''} came without a PDF; add ${noPdf > 1 ? 'those PDFs' : 'that PDF'} again to keep a copy.` : ''}`);
+    renderAll();
+  } catch (e) {
+    bkSay('Restore stopped: ' + esc(e && e.message || e) + '. You can run it again; items already restored are simply saved again.');
+    if (go) go.disabled = false;
+  }
+}
+$('#bkDown').addEventListener('click', downloadBackup);
+$('#bkFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) pickBackup(f); });
+$('#bkMsg').addEventListener('click', e => {
+  if (e.target.id === 'bkGo') restoreBackup();
+  if (e.target.id === 'bkCancel') { BK.data = null; BK.file = null; bkSay(''); }
+});
+
+// ---------- start ----------
+renderAll();
+(async () => {
+  for (let i = 0; i < 30 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 100));
+  if (window.claude && window.claude.use) {
+    const [a, d] = await Promise.all([window.claude.use('assets').catch(() => null), window.claude.use('downloads').catch(() => null)]);
+    S.assets = a; S.downloads = d;
+  }
+  S.capsReady = true; renderAll();
+})();
+(async () => {
+  let db = null;
+  for (let i = 0; i < 30 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 100));
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { S.dbState = 'off'; S.loading = false; renderAll(); return; }
+  S.db = db; S.dbState = 'on';
+  let gotS = false, gotB = false;
+  const timer = setTimeout(() => { if (S.loading) { S.loading = false; say('warn', 'Saved bills are slow to load. Showing what this browser has; changes will still save.'); renderAll(); } }, 10000);
+  const done = () => { if (gotS && gotB && S.loading) { S.loading = false; clearTimeout(timer); } };
+  db.doc('settings/main').onSnapshot(snap => {
+    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
+    if (snap.exists) S.settings = { ...defaultSettings(), ...JSON.parse(JSON.stringify(snap.data())) };
+    gotS = true; done(); lsSave(); renderAll();
+  }, () => { gotS = true; done(); renderAll(); });
+  for (const [coll, field] of [['payments', 'payments'], ['notes', 'notes'], ['creditnotes', 'cnotes']]) db.collection(coll).onSnapshot(snap => {
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+    const m = {};
+    for (const dsn of snap.docs) { const v = dsn.data(); if (v && v.id) m[v.id] = JSON.parse(JSON.stringify(v)); }
+    S[field] = m; lsSave(); renderAll();
+  }, () => { });
+  db.collection('bills').onSnapshot(snap => {
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+    const b = {};
+    for (const dsn of snap.docs) { const v = dsn.data(); if (v && v.key) b[v.key] = JSON.parse(JSON.stringify(v)); }
+    S.bills = b; if (!S.sel || !b[S.sel]) S.sel = keys()[0] || null;
+    gotB = true; done(); lsSave(); renderAll();
+  }, e => { gotB = true; done(); say('err', 'Couldn’t load the saved bills' + (e && e.message ? ': ' + e.message : '.')); renderAll(); });
+})();
+}
+</script>
+</body>
+</html>

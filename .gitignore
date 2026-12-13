@@ -1,0 +1,9 @@
+# Never commit family data: backups and bill PDFs stay out of the repo
+Phone bill split backup*.json
+*backup*.json
+*.pdf
+
+node_modules/
+local.settings.json
+.env
+.DS_Store
