@@ -1,0 +1,16 @@
+{
+  "name": "phone-bill-split",
+  "private": true,
+  "description": "Family phone bill split, hosted on Azure Static Web Apps",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/engine.test.mjs test/api.test.cjs",
+    "dev": "node scripts/dev-server.cjs",
+    "test:e2e": "node test/e2e.mjs",
+    "snapshot": "node scripts/snapshot.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

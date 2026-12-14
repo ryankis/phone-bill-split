@@ -16,12 +16,16 @@ Only people you invite can open the site. They sign in with a Microsoft account 
 
 | Path | What it is |
 |---|---|
-| `web/index.html` | The whole app in one file, the same page you use in Claude. |
+| `web/index.html` | The whole app in one file. It's built from `src/`, so don't edit it directly. |
 | `web/azure-store.js` | Connects the page to this site's backend in place of Claude's storage. |
 | `web/login.html`, `web/not-invited.html` | The sign-in page, and the page people see when their account isn't invited. |
 | `web/staticwebapp.config.json` | Requires sign-in and the `family` role for everything, and sets the backend to Node 22. |
 | `web/pdf.min.js`, `web/pdf.worker.min.js` | The PDF reader (pdf.js). |
 | `api/` | The backend: it saves and loads items and bill PDFs in Azure Storage. |
+| `src/` | The app's source: `index.src.html` (the page) and `engine.js` (the split math). Edit these, then run `npm run build` to update `web/index.html`. |
+| `scripts/` | The build script, a local dev server and the test snapshot script. |
+| `test/` | Automated tests, with made-up bill data. |
+| `CLAUDE.md` | Notes for Claude Code: how the app is built, tested and deployed. |
 | `.gitignore` | Keeps backups and PDFs out of the repository. |
 
 **Never put a backup file or a bill PDF in this folder.** Both show the account number and service address. The `.gitignore` file blocks them, but keep them somewhere else anyway.
@@ -125,7 +129,18 @@ After everyone has moved over, stop using the Claude version, so changes don't e
 
 ## Changing the app later
 
-Edit files in this folder, commit them in GitHub Desktop, then click **Push origin**. Azure rebuilds and updates the site in a few minutes. Your data lives in the storage account, so it isn't affected.
+The easiest way is Claude Code in VS Code. Open this folder, describe the change you want, and Claude reads `CLAUDE.md` to learn how the project works.
+
+To make changes yourself, you need [Node.js](https://nodejs.org) 20 or newer:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Rebuilds `web/index.html` after you change anything in `src/`. |
+| `npm test` | Checks the split math and the backend. |
+| `npm run dev` | Runs the site at http://localhost:8790 with pretend sign-in and storage that starts empty and is never saved. Use **Restore from a backup** on the page to try it with real data. Nothing touches your Azure data. |
+| `npm run test:e2e` | Clicks through the site in a browser. Needs Playwright first: `npm i -D playwright && npx playwright install chromium`. |
+
+When the changes work, commit them and push to `main`. Azure rebuilds and updates the site in a few minutes. Your data lives in the storage account, so it isn't affected. For bigger changes, open a pull request first: Azure puts it on a temporary preview site so you can try it before merging.
 
 ## Keeping costs at zero
 

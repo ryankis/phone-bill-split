@@ -1,0 +1,164 @@
+{
+ "2026-04": {
+  "target": 31317,
+  "balanced": true,
+  "people": {
+   "Household D": 11327,
+   "Household C": 10257,
+   "Parents": 7175,
+   "Household B": 2558
+  },
+  "flows": [
+   [
+    "Household D",
+    "Household C",
+    11327
+   ],
+   [
+    "Household C",
+    "Parents",
+    21584
+   ],
+   [
+    "Household B",
+    "Parents",
+    2558
+   ]
+  ]
+ },
+ "2026-05": {
+  "target": 42026,
+  "balanced": true,
+  "people": {
+   "Household D": 12552,
+   "Parents": 11104,
+   "Household C": 9398,
+   "Household B": 8972
+  },
+  "flows": [
+   [
+    "Household D",
+    "Household C",
+    12552
+   ],
+   [
+    "Household C",
+    "Parents",
+    21950
+   ],
+   [
+    "Household B",
+    "Parents",
+    8972
+   ]
+  ]
+ },
+ "2026-06": {
+  "target": 27404,
+  "balanced": true,
+  "people": {
+   "Household B": 16639,
+   "Household C": 9398,
+   "Parents": 2815,
+   "Household D": -1448
+  },
+  "flows": [
+   [
+    "Household B",
+    "Parents",
+    16639
+   ],
+   [
+    "Household C",
+    "Parents",
+    7950
+   ],
+   [
+    "Household D",
+    "Household C",
+    -1448
+   ]
+  ]
+ },
+ "2026-07": {
+  "target": 30088,
+  "balanced": true,
+  "people": {
+   "Household D": 10137,
+   "Household C": 9892,
+   "Household B": 6167,
+   "Parents": 3892
+  },
+  "flows": [
+   [
+    "Household D",
+    "Household C",
+    10137
+   ],
+   [
+    "Household C",
+    "Parents",
+    20029
+   ],
+   [
+    "Household B",
+    "Parents",
+    6167
+   ]
+  ]
+ },
+ "2026-09": {
+  "target": 43069,
+  "balanced": true,
+  "people": {
+   "Household D": 13473,
+   "Household C": 13228,
+   "Parents": 8230,
+   "Household B": 8138
+  },
+  "flows": [
+   [
+    "Household D",
+    "Household C",
+    13473
+   ],
+   [
+    "Household C",
+    "Parents",
+    26701
+   ],
+   [
+    "Household B",
+    "Parents",
+    8138
+   ]
+  ]
+ },
+ "2026-11": {
+  "target": 50750,
+  "balanced": true,
+  "people": {
+   "Household B": 15807,
+   "Household D": 13485,
+   "Household C": 13228,
+   "Parents": 8230
+  },
+  "flows": [
+   [
+    "Household B",
+    "Parents",
+    15807
+   ],
+   [
+    "Household D",
+    "Household C",
+    13485
+   ],
+   [
+    "Household C",
+    "Parents",
+    26713
+   ]
+  ]
+ }
+}

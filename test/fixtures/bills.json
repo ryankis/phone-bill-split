@@ -1,0 +1,2277 @@
+{
+ "note": "Anonymized bills for tests: fake 555 numbers and household names; amounts and structure come from real bills so the math is realistic.",
+ "settings": {
+  "collector": "Parents",
+  "itemRules": {},
+  "kickbackPriority": [
+   "5550100001",
+   "5550100002"
+  ],
+  "ledgerStart": "2026-04",
+  "planMode": "line",
+  "creditMode": "plan",
+  "names": {
+   "5550100001": "Parents",
+   "5550100002": "Parents",
+   "5550100003": "Household B",
+   "5550100004": "Household B",
+   "5550100005": "Household B",
+   "5550100006": "Household B",
+   "5550100007": "Household C",
+   "5550100008": "Household C",
+   "5550100009": "Household D",
+   "5550100010": "Household D",
+   "5550100011": "Removed line"
+  },
+  "payTo": {
+   "Household D": "Household C"
+  },
+  "order": [
+   "Parents",
+   "Household B",
+   "Household C",
+   "Household D"
+  ],
+  "v": 1
+ },
+ "bills": {
+  "2026-04": {
+   "v": 2,
+   "key": "2026-04",
+   "acct4": "0000",
+   "usage": {
+    "5550100005": 32.57,
+    "5550100006": 38.75,
+    "5550100003": 22.45,
+    "5550100004": 18.77,
+    "5550100002": 12.59,
+    "5550100007": 9.29,
+    "5550100008": 8.99,
+    "5550100009": 0.6,
+    "5550100010": 0.17,
+    "5550100001": 0.11,
+    "5550100011": 0
+   },
+   "bf": {
+    "amount": -2000,
+    "prev": 43016,
+    "payments": [
+     {
+      "date": "2026-04-15",
+      "c": 36016
+     }
+    ],
+    "credits": [
+     {
+      "date": "2026-03-29",
+      "owner": "Account",
+      "label": "Courtesy Credit",
+      "c": -7000,
+      "pre": true,
+      "id": "CR-2026-04-0329-7000-A"
+     },
+     {
+      "date": "2026-04-24",
+      "owner": "5550100006",
+      "label": "Line Discount ID250718",
+      "c": -2000,
+      "pre": false,
+      "id": "CR-2026-04-0424-2000-0006"
+     }
+    ],
+    "payDate": "2026-04-15",
+    "residue": 0
+   },
+   "label": "Apr 2026",
+   "period": "Mar 25 – Apr 24, 2026",
+   "due": "May 17, 2026",
+   "totalDue": 38317,
+   "chargesTotal": 40317,
+   "lastPaid": {
+    "c": 36016,
+    "on": "Apr 15, 2026"
+   },
+   "cols": [
+    "Plans",
+    "Equipment",
+    "Services"
+   ],
+   "lines": [
+    {
+     "id": "5550100001",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100003",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100007",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100002",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100004",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100008",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2083
+    },
+    {
+     "id": "5550100009",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100010",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3153
+    },
+    {
+     "id": "5550100011",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 0
+    },
+    {
+     "id": "5550100005",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 0
+    },
+    {
+     "id": "5550100006",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": false,
+     "total": 3383
+    }
+   ],
+   "voiceLinesBilled": 11,
+   "accountTotal": 31698,
+   "items": [
+    {
+     "id": "PLAN-0006-0",
+     "sec": "PLANS",
+     "owner": "5550100006",
+     "desc": "ONE Plan Amplified",
+     "c": 3383,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "PLAN-A-1",
+     "sec": "PLANS",
+     "owner": "Account",
+     "desc": "ONE Plan Amplified",
+     "c": 30500,
+     "kind": "charge",
+     "notes": [
+      "Includes $40.00 AutoPay Discount and $10.00 Kickback Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 4000,
+        "what": "AutoPay Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-2",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "Pixel 9 Pro XL",
+     "c": 4167,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $374.94, Installment 15 of 24"
+     ],
+     "info": {
+      "n": 15,
+      "of": 24,
+      "balance": 37494
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-3",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "P896 Smartphone Trade (ID240561)",
+     "c": -2084,
+     "kind": "promo",
+     "notes": [
+      "ID: XXXXXXXX, Installment 12 of 21"
+     ],
+     "info": {
+      "n": 12,
+      "of": 21
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0009-4",
+     "sec": "EQUIPMENT",
+     "owner": "5550100009",
+     "desc": "Pixel 8a",
+     "c": 0,
+     "kind": "charge",
+     "notes": [
+      "$20.84 installment with $20.84 P749 Android Phone Promo with New",
+      "Line (ID240296)",
+      "ID: XXXXXXXX, Balance: $166.55, Installment 16 of 24"
+     ],
+     "info": {
+      "n": 16,
+      "of": 24,
+      "balance": 16655,
+      "gross": 2084,
+      "promo": 2084,
+      "promoName": "P749 Android Phone Promo with New Line"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0010-5",
+     "sec": "EQUIPMENT",
+     "owner": "5550100010",
+     "desc": "Pixel 8a",
+     "c": 1250,
+     "kind": "charge",
+     "notes": [
+      "$20.84 installment with $8.34 P896 Smartphone Trade (ID240561)",
+      "ID: XXXXXXXX, Balance: $166.55, Installment 16 of 24"
+     ],
+     "info": {
+      "n": 16,
+      "of": 24,
+      "balance": 16655,
+      "gross": 2084,
+      "promo": 834,
+      "promoName": "P896 Smartphone Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-6",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Hulu (with ads) ON US",
+     "c": 0,
+     "kind": "charge",
+     "notes": [
+      "Includes $11.99 Hulu Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 1199,
+        "what": "Hulu Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-7",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Netflix Standard with T-Mobile Discount",
+     "c": 1100,
+     "kind": "charge",
+     "notes": [
+      "Includes $6.99 Netflix Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 699,
+        "what": "Netflix Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0010-8",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "NA Stateside Intl Talk w/MOB",
+     "c": 1500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-9",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Taxes & fees on services",
+     "c": 98,
+     "kind": "tax",
+     "notes": [
+      "Additional Gross Receipts Telecom $0.08",
+      "State & Local Sales Tax $0.90"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0010-10",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "Taxes & fees on services",
+     "c": 403,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $0.93",
+      "State Universal Service Fund $1.54",
+      "Additional Gross Receipts Telecom $0.11",
+      "State & Local Sales Tax $1.45"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    }
+   ],
+   "warnings": [],
+   "overrides": {
+    "CR-2026-04-0329-7000-A": {
+     "t": "line",
+     "line": "5550100005"
+    }
+   }
+  },
+  "2026-05": {
+   "v": 2,
+   "key": "2026-05",
+   "acct4": "0000",
+   "usage": {
+    "5550100004": 29.33,
+    "5550100003": 25.95,
+    "5550100006": 20.68,
+    "5550100008": 17.41,
+    "5550100002": 10.25,
+    "5550100007": 5.89,
+    "5550100001": 2.94,
+    "5550100009": 0.47,
+    "5550100010": 0.25,
+    "5550100011": 0
+   },
+   "bf": {
+    "amount": -2000,
+    "prev": 38317,
+    "payments": [
+     {
+      "date": "2026-05-15",
+      "c": 38317
+     }
+    ],
+    "credits": [
+     {
+      "date": "2026-05-21",
+      "owner": "5550100006",
+      "label": "Line Discount ID250718",
+      "c": -2000,
+      "pre": false,
+      "id": "CR-2026-05-0521-2000-0006"
+     }
+    ],
+    "payDate": "2026-05-15",
+    "residue": 0
+   },
+   "label": "May 2026",
+   "period": "Apr 25 – May 24, 2026",
+   "due": "Jun 17, 2026",
+   "totalDue": 42026,
+   "chargesTotal": 44026,
+   "lastPaid": {
+    "c": 38317,
+    "on": "May 15, 2026"
+   },
+   "cols": [
+    "Plans",
+    "Equipment",
+    "Services",
+    "One-time charges"
+   ],
+   "lines": [
+    {
+     "id": "5550100001",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3789
+    },
+    {
+     "id": "5550100003",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100007",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100002",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100004",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100008",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2083
+    },
+    {
+     "id": "5550100009",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2084
+    },
+    {
+     "id": "5550100010",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3153
+    },
+    {
+     "id": "5550100006",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100011",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 0
+    }
+   ],
+   "voiceLinesBilled": 10,
+   "accountTotal": 32917,
+   "items": [
+    {
+     "id": "PLAN-A-0",
+     "sec": "PLANS",
+     "owner": "Account",
+     "desc": "ONE Plan Amplified",
+     "c": 31500,
+     "kind": "charge",
+     "notes": [
+      "Includes $40.00 AutoPay Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 4000,
+        "what": "AutoPay Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-1",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "Pixel 9 Pro XL",
+     "c": 4167,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $333.27, Installment 16 of 24"
+     ],
+     "info": {
+      "n": 16,
+      "of": 24,
+      "balance": 33327
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-2",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "P896 Smartphone Trade (ID240561)",
+     "c": -2084,
+     "kind": "promo",
+     "notes": [
+      "ID: XXXXXXXX, Installment 13 of 21"
+     ],
+     "info": {
+      "n": 13,
+      "of": 21
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0009-3",
+     "sec": "EQUIPMENT",
+     "owner": "5550100009",
+     "desc": "Pixel 8a",
+     "c": 2084,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $145.71, Installment 17 of 24"
+     ],
+     "info": {
+      "n": 17,
+      "of": 24,
+      "balance": 14571
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0010-4",
+     "sec": "EQUIPMENT",
+     "owner": "5550100010",
+     "desc": "Pixel 8a",
+     "c": 1250,
+     "kind": "charge",
+     "notes": [
+      "$20.84 installment with $8.34 P896 Smartphone Trade (ID240561)",
+      "ID: XXXXXXXX, Balance: $145.71, Installment 17 of 24"
+     ],
+     "info": {
+      "n": 17,
+      "of": 24,
+      "balance": 14571,
+      "gross": 2084,
+      "promo": 834,
+      "promoName": "P896 Smartphone Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-5",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Hulu (with ads) ON US",
+     "c": 0,
+     "kind": "charge",
+     "notes": [
+      "Includes $11.99 Hulu Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 1199,
+        "what": "Hulu Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-6",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Netflix Standard with T-Mobile Discount",
+     "c": 1300,
+     "kind": "charge",
+     "notes": [
+      "Includes $6.99 Netflix Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 699,
+        "what": "Netflix Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0010-7",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "NA Stateside Intl Talk w/MOB",
+     "c": 1500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "ONET-0001-8",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100001",
+     "desc": "Device Connection Charge",
+     "c": 3500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-9",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Taxes & fees on services",
+     "c": 117,
+     "kind": "tax",
+     "notes": [
+      "Additional Gross Receipts Telecom $0.09",
+      "State & Local Sales Tax $1.08"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "ONET-0001-10",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100001",
+     "desc": "Taxes & fees on one-time charges",
+     "c": 289,
+     "kind": "tax",
+     "notes": [
+      "State & Local Sales Tax $2.89"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0010-11",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "Taxes & fees on services",
+     "c": 403,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $0.93",
+      "State Universal Service Fund $1.54",
+      "Additional Gross Receipts Telecom $0.11",
+      "State & Local Sales Tax $1.45"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    }
+   ],
+   "warnings": [],
+   "overrides": {}
+  },
+  "2026-06": {
+   "v": 2,
+   "key": "2026-06",
+   "acct4": "0000",
+   "usage": {
+    "5550100006": 23.66,
+    "5550100004": 20.72,
+    "5550100003": 16.73,
+    "5550100007": 11.42,
+    "5550100002": 10.57,
+    "5550100008": 8.64,
+    "5550100010": 6.42,
+    "5550100009": 2.05,
+    "5550100001": 0.3,
+    "5550100011": 0
+   },
+   "bf": {
+    "amount": -2000,
+    "prev": 42026,
+    "payments": [
+     {
+      "date": "2026-06-15",
+      "c": 24526
+     }
+    ],
+    "credits": [
+     {
+      "date": "2026-06-06",
+      "owner": "Account",
+      "label": "Adjustment",
+      "c": -3500,
+      "pre": true,
+      "id": "CR-2026-06-0606-3500-A"
+     },
+     {
+      "date": "2026-06-09",
+      "owner": "Account",
+      "label": "Adjustment",
+      "c": -14000,
+      "pre": true,
+      "id": "CR-2026-06-0609-14000-A"
+     },
+     {
+      "date": "2026-06-21",
+      "owner": "5550100006",
+      "label": "Line Discount ID250718",
+      "c": -2000,
+      "pre": false,
+      "id": "CR-2026-06-0621-2000-0006"
+     }
+    ],
+    "payDate": "2026-06-15",
+    "residue": 0
+   },
+   "label": "Jun 2026",
+   "period": "May 25 – Jun 24, 2026",
+   "due": "Jul 17, 2026",
+   "totalDue": 44904,
+   "chargesTotal": 46904,
+   "lastPaid": {
+    "c": 24526,
+    "on": "Jun 15, 2026"
+   },
+   "cols": [
+    "Plans",
+    "Equipment",
+    "Services",
+    "One-time charges"
+   ],
+   "lines": [
+    {
+     "id": "5550100001",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100003",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 436
+    },
+    {
+     "id": "5550100007",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100002",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100004",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 382
+    },
+    {
+     "id": "5550100008",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2083
+    },
+    {
+     "id": "5550100009",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2084
+    },
+    {
+     "id": "5550100010",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3153
+    },
+    {
+     "id": "5550100006",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 6849
+    },
+    {
+     "id": "5550100011",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 0
+    }
+   ],
+   "voiceLinesBilled": 10,
+   "accountTotal": 31917,
+   "items": [
+    {
+     "id": "PLAN-A-0",
+     "sec": "PLANS",
+     "owner": "Account",
+     "desc": "ONE Plan Amplified",
+     "c": 30500,
+     "kind": "charge",
+     "notes": [
+      "Includes $40.00 AutoPay Discount and $10.00 Kickback Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 4000,
+        "what": "AutoPay Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-1",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "Pixel 9 Pro XL",
+     "c": 4167,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $291.60, Installment 17 of 24"
+     ],
+     "info": {
+      "n": 17,
+      "of": 24,
+      "balance": 29160
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-2",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "P896 Smartphone Trade (ID240561)",
+     "c": -2084,
+     "kind": "promo",
+     "notes": [
+      "ID: XXXXXXXX, Installment 14 of 21"
+     ],
+     "info": {
+      "n": 14,
+      "of": 21
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0009-3",
+     "sec": "EQUIPMENT",
+     "owner": "5550100009",
+     "desc": "Pixel 8a",
+     "c": 2084,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $124.87, Installment 18 of 24"
+     ],
+     "info": {
+      "n": 18,
+      "of": 24,
+      "balance": 12487
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0010-4",
+     "sec": "EQUIPMENT",
+     "owner": "5550100010",
+     "desc": "Pixel 8a",
+     "c": 1250,
+     "kind": "charge",
+     "notes": [
+      "$20.84 installment with $8.34 P896 Smartphone Trade (ID240561)",
+      "ID: XXXXXXXX, Balance: $124.87, Installment 18 of 24"
+     ],
+     "info": {
+      "n": 18,
+      "of": 24,
+      "balance": 12487,
+      "gross": 2084,
+      "promo": 834,
+      "promoName": "P896 Smartphone Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-5",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Hulu (with ads) ON US",
+     "c": 0,
+     "kind": "charge",
+     "notes": [
+      "Includes $11.99 Hulu Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 1199,
+        "what": "Hulu Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-6",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Netflix Standard with T-Mobile Discount",
+     "c": 1300,
+     "kind": "charge",
+     "notes": [
+      "Includes $6.99 Netflix Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 699,
+        "what": "Netflix Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0010-7",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "NA Stateside Intl Talk w/MOB",
+     "c": 1500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "ONET-0003-8",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100003",
+     "desc": "Talk: 15 mins",
+     "c": 375,
+     "kind": "charge",
+     "notes": [
+      "Itemized charges are listed on page 4"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "ONET-0004-9",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100004",
+     "desc": "Talk: 12 mins",
+     "c": 300,
+     "kind": "charge",
+     "notes": [
+      "Itemized charges are listed on page 4"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "ONET-0006-10",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100006",
+     "desc": "Talk: 18 mins",
+     "c": 5400,
+     "kind": "charge",
+     "notes": [
+      "Itemized charges are listed on page 4"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-11",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Taxes & fees on services",
+     "c": 117,
+     "kind": "tax",
+     "notes": [
+      "Additional Gross Receipts Telecom $0.09",
+      "State & Local Sales Tax $1.08"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "ONET-0003-12",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100003",
+     "desc": "Taxes & fees on one-time charges",
+     "c": 61,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $0.14",
+      "State Universal Service Fund $0.23",
+      "Additional Gross Receipts Telecom $0.02",
+      "State & Local Sales Tax $0.22"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "ONET-0004-13",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100004",
+     "desc": "Taxes & fees on one-time charges",
+     "c": 82,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $0.19",
+      "State Universal Service Fund $0.31",
+      "Additional Gross Receipts Telecom $0.03",
+      "State & Local Sales Tax $0.29"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0010-14",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "Taxes & fees on services",
+     "c": 403,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $0.93",
+      "State Universal Service Fund $1.54",
+      "Additional Gross Receipts Telecom $0.11",
+      "State & Local Sales Tax $1.45"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "ONET-0006-15",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100006",
+     "desc": "Taxes & fees on one-time charges",
+     "c": 1449,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $3.35",
+      "State Universal Service Fund $5.56",
+      "Additional Gross Receipts Telecom $0.38",
+      "State & Local Sales Tax $5.20"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    }
+   ],
+   "warnings": [],
+   "overrides": {
+    "CR-2026-06-0606-3500-A": {
+     "t": "line",
+     "line": "5550100001"
+    },
+    "CR-2026-06-0609-14000-A": {
+     "t": "line",
+     "line": "5550100009"
+    }
+   }
+  },
+  "2026-07": {
+   "v": 2,
+   "key": "2026-07",
+   "acct4": "0000",
+   "usage": {
+    "5550100004": 43.2,
+    "5550100006": 39.4,
+    "5550100003": 11.17,
+    "5550100002": 8.59,
+    "5550100007": 8.26,
+    "5550100008": 6.98,
+    "5550100010": 6.19,
+    "5550100009": 5.68,
+    "5550100001": 0.34,
+    "5550100011": 0
+   },
+   "bf": {
+    "amount": -2000,
+    "prev": 44904,
+    "payments": [
+     {
+      "date": "2026-07-15",
+      "c": 34004
+     }
+    ],
+    "credits": [
+     {
+      "date": "2026-07-12",
+      "owner": "Account",
+      "label": "Plan or feature credit",
+      "c": -3900,
+      "pre": true,
+      "id": "CR-2026-07-0712-3900-A"
+     },
+     {
+      "date": "2026-07-12",
+      "owner": "Account",
+      "label": "Plan or feature credit",
+      "c": -7000,
+      "pre": true,
+      "id": "CR-2026-07-0712-7000-A"
+     },
+     {
+      "date": "2026-07-21",
+      "owner": "5550100006",
+      "label": "Line Discount ID250718",
+      "c": -2000,
+      "pre": false,
+      "id": "CR-2026-07-0721-2000-0006"
+     }
+    ],
+    "payDate": "2026-07-15",
+    "residue": 0
+   },
+   "label": "Jul 2026",
+   "period": "Jun 25 – Jul 24, 2026",
+   "due": "Aug 17, 2026",
+   "totalDue": 40988,
+   "chargesTotal": 42988,
+   "lastPaid": {
+    "c": 34004,
+    "on": "Jul 15, 2026"
+   },
+   "cols": [
+    "Plans",
+    "Equipment",
+    "Services"
+   ],
+   "lines": [
+    {
+     "id": "5550100001",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100003",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100007",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2916
+    },
+    {
+     "id": "5550100002",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100004",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100008",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2083
+    },
+    {
+     "id": "5550100009",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2084
+    },
+    {
+     "id": "5550100010",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3160
+    },
+    {
+     "id": "5550100006",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 828
+    },
+    {
+     "id": "5550100011",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 0
+    }
+   ],
+   "voiceLinesBilled": 10,
+   "accountTotal": 31917,
+   "items": [
+    {
+     "id": "PLAN-A-0",
+     "sec": "PLANS",
+     "owner": "Account",
+     "desc": "ONE Plan Amplified",
+     "c": 30500,
+     "kind": "charge",
+     "notes": [
+      "Includes $40.00 AutoPay Discount and $10.00 Kickback Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 4000,
+        "what": "AutoPay Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0007-1",
+     "sec": "EQUIPMENT",
+     "owner": "5550100007",
+     "desc": "Pixel 10 Pro XL",
+     "c": 2916,
+     "kind": "charge",
+     "notes": [
+      "$50.00 installment with $20.84 R683 Android Phone Promo with Trade (ID260492)",
+      "ID: XXXXXXXX, Balance: $1,149.99, Installment 1 of 24"
+     ],
+     "info": {
+      "n": 1,
+      "of": 24,
+      "balance": 114999,
+      "gross": 5000,
+      "promo": 2084,
+      "promoName": "R683 Android Phone Promo with Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-2",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "Pixel 9 Pro XL",
+     "c": 4167,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $249.93, Installment 18 of 24"
+     ],
+     "info": {
+      "n": 18,
+      "of": 24,
+      "balance": 24993
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-3",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "P896 Smartphone Trade (ID240561)",
+     "c": -2084,
+     "kind": "promo",
+     "notes": [
+      "ID: XXXXXXXX, Installment 15 of 21"
+     ],
+     "info": {
+      "n": 15,
+      "of": 21
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0009-4",
+     "sec": "EQUIPMENT",
+     "owner": "5550100009",
+     "desc": "Pixel 8a",
+     "c": 2084,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $104.03, Installment 19 of 24"
+     ],
+     "info": {
+      "n": 19,
+      "of": 24,
+      "balance": 10403
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0010-5",
+     "sec": "EQUIPMENT",
+     "owner": "5550100010",
+     "desc": "Pixel 8a",
+     "c": 1250,
+     "kind": "charge",
+     "notes": [
+      "$20.84 installment with $8.34 P896 Smartphone Trade (ID240561)",
+      "ID: XXXXXXXX, Balance: $104.03, Installment 19 of 24"
+     ],
+     "info": {
+      "n": 19,
+      "of": 24,
+      "balance": 10403,
+      "gross": 2084,
+      "promo": 834,
+      "promoName": "P896 Smartphone Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0006-6",
+     "sec": "SERVICES",
+     "owner": "5550100006",
+     "desc": "NA Stateside Intl Talk w/MOB",
+     "c": 650,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-7",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Hulu (with ads) ON US",
+     "c": 0,
+     "kind": "charge",
+     "notes": [
+      "Includes $11.99 Hulu Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 1199,
+        "what": "Hulu Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-8",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Netflix Standard with T-Mobile Discount",
+     "c": 1300,
+     "kind": "charge",
+     "notes": [
+      "Includes $6.99 Netflix Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 699,
+        "what": "Netflix Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0010-9",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "NA Stateside Intl Talk w/MOB",
+     "c": 1500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-10",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Taxes & fees on services",
+     "c": 117,
+     "kind": "tax",
+     "notes": [
+      "Additional Gross Receipts Telecom $0.09",
+      "State & Local Sales Tax $1.08"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0010-11",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "Taxes & fees on services",
+     "c": 410,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $1.00",
+      "State Universal Service Fund $1.53",
+      "Additional Gross Receipts Telecom $0.11",
+      "State & Local Sales Tax $1.46"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0006-12",
+     "sec": "SERVICES",
+     "owner": "5550100006",
+     "desc": "Taxes & fees on services",
+     "c": 178,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $0.43",
+      "State Universal Service Fund $0.66",
+      "Additional Gross Receipts Telecom $0.05",
+      "State & Local Sales Tax $0.64"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    }
+   ],
+   "warnings": [],
+   "overrides": {}
+  },
+  "2026-09": {
+   "v": 2,
+   "key": "2026-09",
+   "acct4": "0000",
+   "usage": {
+    "5550100004": 33.6,
+    "5550100003": 15.57,
+    "5550100008": 8.59,
+    "5550100007": 7.13,
+    "5550100002": 6.56,
+    "5550100006": 5.45,
+    "5550100009": 3.99,
+    "5550100010": 3.86,
+    "5550100001": 0.56,
+    "5550100011": 0
+   },
+   "bf": {
+    "amount": -2000,
+    "prev": 43070,
+    "payments": [
+     {
+      "date": "2026-09-15",
+      "c": 43070
+     }
+    ],
+    "credits": [
+     {
+      "date": "2026-09-21",
+      "owner": "5550100006",
+      "label": "Line Discount ID250718",
+      "c": -2000,
+      "pre": false,
+      "id": "CR-2026-09-0921-2000-0006"
+     }
+    ],
+    "payDate": "2026-09-15",
+    "residue": 0
+   },
+   "label": "Sep 2026",
+   "period": "Aug 25 – Sep 24, 2026",
+   "due": "Oct 17, 2026",
+   "totalDue": 43069,
+   "chargesTotal": 45069,
+   "lastPaid": {
+    "c": 43070,
+    "on": "Sep 15, 2026"
+   },
+   "cols": [
+    "Plans",
+    "Equipment",
+    "Services"
+   ],
+   "lines": [
+    {
+     "id": "5550100001",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100003",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100007",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2916
+    },
+    {
+     "id": "5550100002",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100004",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100008",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2083
+    },
+    {
+     "id": "5550100009",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2084
+    },
+    {
+     "id": "5550100010",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3160
+    },
+    {
+     "id": "5550100011",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 0
+    },
+    {
+     "id": "5550100006",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 1909
+    }
+   ],
+   "voiceLinesBilled": 10,
+   "accountTotal": 32917,
+   "items": [
+    {
+     "id": "PLAN-A-0",
+     "sec": "PLANS",
+     "owner": "Account",
+     "desc": "ONE Plan Amplified",
+     "c": 31500,
+     "kind": "charge",
+     "notes": [
+      "Includes $40.00 AutoPay Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 4000,
+        "what": "AutoPay Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0007-1",
+     "sec": "EQUIPMENT",
+     "owner": "5550100007",
+     "desc": "Pixel 10 Pro XL",
+     "c": 2916,
+     "kind": "charge",
+     "notes": [
+      "$50.00 installment with $20.84 R683 Android Phone Promo with Trade (ID260492)",
+      "ID: XXXXXXXX, Balance: $1,049.99, Installment 3 of 24"
+     ],
+     "info": {
+      "n": 3,
+      "of": 24,
+      "balance": 104999,
+      "gross": 5000,
+      "promo": 2084,
+      "promoName": "R683 Android Phone Promo with Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-2",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "Pixel 9 Pro XL",
+     "c": 4167,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $166.59, Installment 20 of 24"
+     ],
+     "info": {
+      "n": 20,
+      "of": 24,
+      "balance": 16659
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-3",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "P896 Smartphone Trade (ID240561)",
+     "c": -2084,
+     "kind": "promo",
+     "notes": [
+      "ID: XXXXXXXX, Installment 17 of 21"
+     ],
+     "info": {
+      "n": 17,
+      "of": 21
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0009-4",
+     "sec": "EQUIPMENT",
+     "owner": "5550100009",
+     "desc": "Pixel 8a",
+     "c": 2084,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $62.35, Installment 21 of 24"
+     ],
+     "info": {
+      "n": 21,
+      "of": 24,
+      "balance": 6235
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0010-5",
+     "sec": "EQUIPMENT",
+     "owner": "5550100010",
+     "desc": "Pixel 8a",
+     "c": 1250,
+     "kind": "charge",
+     "notes": [
+      "$20.84 installment with $8.34 P896 Smartphone Trade (ID240561)",
+      "ID: XXXXXXXX, Balance: $62.35, Installment 21 of 24"
+     ],
+     "info": {
+      "n": 21,
+      "of": 24,
+      "balance": 6235,
+      "gross": 2084,
+      "promo": 834,
+      "promoName": "P896 Smartphone Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0006-6",
+     "sec": "SERVICES",
+     "owner": "5550100006",
+     "desc": "NA Stateside Intl Talk w/MOB Sep 24 - Sep 24",
+     "c": 50,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0006-7",
+     "sec": "SERVICES",
+     "owner": "5550100006",
+     "desc": "NA Stateside Intl Talk w/MOB Aug 25 - Sep 23",
+     "c": 1450,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-8",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Hulu (with ads) ON US",
+     "c": 0,
+     "kind": "charge",
+     "notes": [
+      "Includes $11.99 Hulu Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 1199,
+        "what": "Hulu Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-9",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Netflix Standard with T-Mobile Discount",
+     "c": 1300,
+     "kind": "charge",
+     "notes": [
+      "Includes $6.99 Netflix Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 699,
+        "what": "Netflix Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0010-10",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "NA Stateside Intl Talk w/MOB",
+     "c": 1500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-11",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Taxes & fees on services",
+     "c": 117,
+     "kind": "tax",
+     "notes": [
+      "Additional Gross Receipts Telecom $0.09",
+      "State & Local Sales Tax $1.08"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0010-12",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "Taxes & fees on services",
+     "c": 410,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $1.00",
+      "State Universal Service Fund $1.53",
+      "Additional Gross Receipts Telecom $0.11",
+      "State & Local Sales Tax $1.46"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0006-13",
+     "sec": "SERVICES",
+     "owner": "5550100006",
+     "desc": "Taxes & fees on services",
+     "c": 409,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $1.00",
+      "State Universal Service Fund $1.53",
+      "Additional Gross Receipts Telecom $0.10",
+      "State & Local Sales Tax $1.46"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    }
+   ],
+   "warnings": [],
+   "overrides": {}
+  },
+  "2026-11": {
+   "v": 2,
+   "key": "2026-11",
+   "acct4": "0000",
+   "usage": {
+    "5550100004": 19.96,
+    "5550100003": 17.79,
+    "5550100002": 10.05,
+    "5550100008": 7.63,
+    "5550100007": 6.85,
+    "5550100010": 2.4,
+    "5550100001": 0.53,
+    "5550100009": 0.39,
+    "5550100011": 0
+   },
+   "bf": null,
+   "label": "Nov 2026",
+   "period": "Oct 25 – Nov 24, 2026",
+   "due": "Dec 17, 2026",
+   "totalDue": 50750,
+   "chargesTotal": 50750,
+   "lastPaid": {
+    "c": 43172,
+    "on": "Nov 15, 2026"
+   },
+   "cols": [
+    "Plans",
+    "Equipment",
+    "Services",
+    "One-time charges"
+   ],
+   "lines": [
+    {
+     "id": "5550100001",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100003",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3789
+    },
+    {
+     "id": "5550100007",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2916
+    },
+    {
+     "id": "5550100002",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 0
+    },
+    {
+     "id": "5550100004",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3789
+    },
+    {
+     "id": "5550100008",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2083
+    },
+    {
+     "id": "5550100009",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 2084
+    },
+    {
+     "id": "5550100010",
+     "type": "Voice",
+     "removed": false,
+     "hasPlan": true,
+     "total": 3172
+    },
+    {
+     "id": "5550100011",
+     "type": "Voice",
+     "removed": true,
+     "hasPlan": false,
+     "total": 0
+    }
+   ],
+   "voiceLinesBilled": 9,
+   "accountTotal": 32917,
+   "items": [
+    {
+     "id": "PLAN-A-0",
+     "sec": "PLANS",
+     "owner": "Account",
+     "desc": "ONE Plan Amplified",
+     "c": 31500,
+     "kind": "charge",
+     "notes": [
+      "Includes $40.00 AutoPay Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 4000,
+        "what": "AutoPay Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0007-1",
+     "sec": "EQUIPMENT",
+     "owner": "5550100007",
+     "desc": "Pixel 10 Pro XL",
+     "c": 2916,
+     "kind": "charge",
+     "notes": [
+      "$50.00 installment with $20.84 R683 Android Phone Promo with Trade (ID260492)",
+      "ID: XXXXXXXX, Balance: $949.99, Installment 5 of 24"
+     ],
+     "info": {
+      "n": 5,
+      "of": 24,
+      "balance": 94999,
+      "gross": 5000,
+      "promo": 2084,
+      "promoName": "R683 Android Phone Promo with Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-2",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "Pixel 9 Pro XL",
+     "c": 4167,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $83.25, Installment 22 of 24"
+     ],
+     "info": {
+      "n": 22,
+      "of": 24,
+      "balance": 8325
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0008-3",
+     "sec": "EQUIPMENT",
+     "owner": "5550100008",
+     "desc": "P896 Smartphone Trade (ID240561)",
+     "c": -2084,
+     "kind": "promo",
+     "notes": [
+      "ID: XXXXXXXX, Installment 19 of 21"
+     ],
+     "info": {
+      "n": 19,
+      "of": 21
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0009-4",
+     "sec": "EQUIPMENT",
+     "owner": "5550100009",
+     "desc": "Pixel 8a",
+     "c": 2084,
+     "kind": "charge",
+     "notes": [
+      "ID: XXXXXXXX, Balance: $20.67, Installment 23 of 24"
+     ],
+     "info": {
+      "n": 23,
+      "of": 24,
+      "balance": 2067
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "EQUI-0010-5",
+     "sec": "EQUIPMENT",
+     "owner": "5550100010",
+     "desc": "Pixel 8a",
+     "c": 1250,
+     "kind": "charge",
+     "notes": [
+      "$20.84 installment with $8.34 P896 Smartphone Trade (ID240561)",
+      "ID: XXXXXXXX, Balance: $20.67, Installment 23 of 24"
+     ],
+     "info": {
+      "n": 23,
+      "of": 24,
+      "balance": 2067,
+      "gross": 2084,
+      "promo": 834,
+      "promoName": "P896 Smartphone Trade"
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-6",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Hulu (with ads) ON US",
+     "c": 0,
+     "kind": "charge",
+     "notes": [
+      "Includes $12.49 Hulu Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 1249,
+        "what": "Hulu Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-7",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Netflix Standard with T-Mobile Discount",
+     "c": 1300,
+     "kind": "charge",
+     "notes": [
+      "Includes $6.99 Netflix Discount"
+     ],
+     "info": {
+      "includes": [
+       {
+        "c": 699,
+        "what": "Netflix Discount"
+       }
+      ]
+     },
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-0010-8",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "NA Stateside Intl Talk w/MOB",
+     "c": 1500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "ONET-0003-9",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100003",
+     "desc": "Device Connection Charge",
+     "c": 3500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "ONET-0004-10",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100004",
+     "desc": "Device Connection Charge",
+     "c": 3500,
+     "kind": "charge",
+     "notes": [],
+     "info": {},
+     "inc": false,
+     "synthetic": false
+    },
+    {
+     "id": "SERV-A-11",
+     "sec": "SERVICES",
+     "owner": "Account",
+     "desc": "Taxes & fees on services",
+     "c": 117,
+     "kind": "tax",
+     "notes": [
+      "Additional Gross Receipts Telecom $0.09",
+      "State & Local Sales Tax $1.08"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "ONET-0003-12",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100003",
+     "desc": "Taxes & fees on one-time charges",
+     "c": 289,
+     "kind": "tax",
+     "notes": [
+      "State & Local Sales Tax $2.89"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "ONET-0004-13",
+     "sec": "ONE-TIME CHARGES",
+     "owner": "5550100004",
+     "desc": "Taxes & fees on one-time charges",
+     "c": 289,
+     "kind": "tax",
+     "notes": [
+      "State & Local Sales Tax $2.89"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    },
+    {
+     "id": "SERV-0010-14",
+     "sec": "SERVICES",
+     "owner": "5550100010",
+     "desc": "Taxes & fees on services",
+     "c": 422,
+     "kind": "tax",
+     "notes": [
+      "Federal Universal Service Fund $1.12",
+      "State Universal Service Fund $1.53",
+      "Additional Gross Receipts Telecom $0.11",
+      "State & Local Sales Tax $1.46"
+     ],
+     "info": {},
+     "inc": false,
+     "synthetic": true
+    }
+   ],
+   "warnings": [],
+   "overrides": {}
+  }
+ }
+}
